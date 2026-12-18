@@ -29,6 +29,55 @@ internal static class DefaultAppsGate
            && command.Contains("ShOpenVerbExtension", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
+    /// The open command ClickOnce writes for a file association, for the handler class
+    /// <paramref name="handler"/>. Reproduced exactly so a self-repaired ProgID is indistinguishable
+    /// from one ClickOnce installed.
+    /// </summary>
+    public static string OpenCommand(Guid handler)
+        => $"rundll32.exe dfshim.dll, ShOpenVerbExtension {handler:B} %1";
+
+    /// <summary>
+    /// The deployment identity ClickOnce stores beside a file association — the <c>AppId</c> and
+    /// <c>DeploymentProviderUrl</c> values that let <c>dfshim</c> find the installed application —
+    /// derived from the launcher's environment variables.
+    /// </summary>
+    /// <remarks>
+    /// <paramref name="updatedApplicationFullName"/> is <c>ClickOnce_UpdatedApplicationFullName</c>,
+    /// whose format Microsoft doesn't document for .NET. On .NET Framework it was
+    /// <c>&lt;deployment url&gt;#&lt;name&gt;, Version=…, Culture=…, PublicKeyToken=…, processorArchitecture=…</c>,
+    /// the same shape ClickOnce stores as <c>CurrentBind</c>, so the URL prefix is optional here and
+    /// the version is dropped (AppId names the deployment, not one version of it). Anything that
+    /// doesn't look like a ClickOnce identity — no <c>.application</c> name, no public key token, no
+    /// absolute http(s) URL — returns false, and MDEdit then repairs nothing rather than guess.
+    /// <paramref name="updateLocation"/> (<c>ClickOnce_UpdateLocation</c>) is preferred for the URL
+    /// when present.
+    /// </remarks>
+    public static bool TryGetDeploymentIdentity(
+        string? updatedApplicationFullName, string? updateLocation, out string appId, out string providerUrl)
+    {
+        appId = providerUrl = "";
+        if (string.IsNullOrWhiteSpace(updatedApplicationFullName)) return false;
+
+        var full = updatedApplicationFullName.Trim();
+        int hash = full.LastIndexOf('#');
+        var identity = hash >= 0 ? full[(hash + 1)..] : full;
+        var urlPrefix = hash >= 0 ? full[..hash] : "";
+
+        var parts = identity.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length < 2 || !parts[0].EndsWith(".application", StringComparison.OrdinalIgnoreCase)) return false;
+        if (!parts.Any(p => p.StartsWith("PublicKeyToken=", StringComparison.OrdinalIgnoreCase) && p.Length > "PublicKeyToken=".Length))
+            return false;
+
+        var url = string.IsNullOrWhiteSpace(updateLocation) ? urlPrefix : updateLocation.Trim();
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
+            return false;
+
+        appId = string.Join(", ", parts.Where(p => !p.StartsWith("Version=", StringComparison.OrdinalIgnoreCase)));
+        providerUrl = url;
+        return true;
+    }
+
+    /// <summary>
     /// Whether to ask the first-run question. Asked once, ever (Microsoft's guidance: no repeated
     /// prompts), and only once MDEdit is actually registered — asking on a build where Settings
     /// wouldn't list MDEdit would spend the one question on a dead end.
