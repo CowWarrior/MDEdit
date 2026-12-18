@@ -197,6 +197,10 @@ public partial class MainWindow : Window
             // a table, and a delimiter left collapsed with no element spanning it makes that layout
             // throw. See TableDelimiterCollapser.Refresh.
             _tableDelimiterCollapser.Refresh();
+            // Repaint the squiggles. An edit doesn't always repaint the layer they're drawn on: a
+            // suggestion picked from the right-click menu left the old squiggle under the corrected
+            // word. Only a repaint — the renderer's per-line cache answers unchanged lines.
+            Editor.TextArea.TextView.InvalidateLayer(ICSharpCode.AvalonEdit.Rendering.KnownLayer.Selection);
         };
         UpdateDocumentStats();
 
