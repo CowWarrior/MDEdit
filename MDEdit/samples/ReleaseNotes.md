@@ -6,6 +6,11 @@ update, so you always know what's new.
 
 ## Recent changes
 
+### Version 1.2.2
+
+- Added spell checking with Windows' own checker: misspelled words get a red underline, and right-clicking one offers corrections and Add to Dictionary.
+- The status bar lets you turn spell checking off, check your Windows languages automatically, or pick one language, including others Windows can check.
+
 ### Version 1.2.1
 
 - Added a word count to the status bar, beside the character count, with the selected count in brackets. View → Count Markdown Markers as Words decides whether symbols such as # and - count.
