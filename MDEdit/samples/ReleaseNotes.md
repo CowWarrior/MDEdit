@@ -92,6 +92,7 @@ Specified and intended for a future release, with no date attached:
 
 - Find and replace — replace matches one at a time or all at once, from the same panel you search in, with Ctrl+H. Replacing everything counts as a single undo, so one Ctrl+Z puts it all back.
 - Improved Markdown conformance — better handling of less common Markdown syntax and edge cases.
+- Word count — see how many words your document has, in the status bar next to the character count.
 
 ---
 

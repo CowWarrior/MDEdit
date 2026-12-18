@@ -17,7 +17,7 @@ namespace MDEdit;
 /// <c>MainWindow.RebuildRecentFilesMenu</c>: this codebase has no MVVM or data-binding layer, and
 /// introducing one for a single dialog would make it the odd one out.
 /// <para>
-/// Master–detail rather than a grid of every element × every attribute: nineteen elements each with
+/// Master–detail rather than a grid of every element × every attribute: over twenty elements each with
 /// a family, size, weight, italic, decoration and four colours does not fit a readable table, and
 /// splitting the attributes across tabs would separate one element's font from its colour.
 /// </para>
@@ -69,6 +69,7 @@ internal sealed class ModeStyleEditor
     private ComboBox _decoration = null!;
     private TextBlock _scaleUnit = null!;
     private Button _backgroundClear = null!;
+    private Button _foregroundClear = null!;
     private Button _foregroundLight = null!;
     private Button _foregroundDark = null!;
     private Button _backgroundLight = null!;
@@ -306,6 +307,7 @@ internal sealed class ModeStyleEditor
         };
         swatches.Children.Add(clear);
         if (background) _backgroundClear = clear;
+        else _foregroundClear = clear;
 
         Place(grid, swatches, row, 1);
     }
@@ -414,6 +416,37 @@ internal sealed class ModeStyleEditor
         foreach (var control in new Control[] { _backgroundLight, _backgroundDark, _backgroundClear })
             SetEnabled(control, !normal, "Body text uses the editor background, which follows View → Theme.");
 
+        // The two editor-chrome elements carry colours only. Disabled rather than hidden, so the panel
+        // keeps one shape for every element. Applied after the Normal rules above, which never apply
+        // to these, so the two never fight over a control.
+        //  - Find match is painted under the text by a background renderer, so it can set a
+        //    background and nothing else; and that background can't be cleared, since there is
+        //    nothing to inherit and no highlight would leave matches invisible.
+        //  - Selection maps onto the text area's selection text and background colours, so both
+        //    colour rows apply and may be cleared (back to the system highlight), but no font does.
+        var fontControls = new Control[] { _font, _scale, _weight, _decoration, _italic };
+        var textColourControls = new Control[] { _foregroundLight, _foregroundDark, _foregroundClear };
+        if (key == StyledElements.SearchMatch)
+        {
+            const string reason = "A Find match only colours the background behind the text; the text keeps its own style.";
+            foreach (var control in fontControls.Concat(textColourControls))
+                SetEnabled(control, false, reason);
+            SetEnabled(_backgroundClear, false, "A Find match always needs a highlight colour, or matches would be invisible.");
+        }
+        else if (key == StyledElements.Selection)
+        {
+            foreach (var control in fontControls)
+                SetEnabled(control, false, "A selection can only change the text and background colours; the text keeps its own font.");
+            foreach (var control in textColourControls)
+                SetEnabled(control, true, "");
+        }
+        else
+        {
+            // Decoration is left to the Normal rule above.
+            foreach (var control in fontControls.Where(c => c != _decoration).Concat(textColourControls))
+                SetEnabled(control, true, "");
+        }
+
         UpdateSample();
         _suppress = false;
     }
@@ -437,14 +470,43 @@ internal sealed class ModeStyleEditor
         _sample.FontWeight = resolved.Weight ?? FontWeights.Normal;
         _sample.FontStyle = resolved.Style ?? FontStyles.Normal;
         _sample.TextDecorations = resolved.Decorations;
-        _sample.Foreground = resolved.Foreground ?? SystemColors.ControlTextBrush;
-        _sampleFrame.Background = resolved.Background;
+        _sample.Foreground = resolved.Foreground ?? SampleFallbackForeground(styles);
+        _sampleFrame.Background = resolved.Background ?? SampleFallbackBackground();
 
         // Normal's box already holds points, so restating them would just be noise.
         _resolvedSize.Text = IsNormalSelected ? ""
             : resolved.EmSize is double em
                 ? string.Format(CultureInfo.CurrentCulture, "= {0:0.#} pt ({1} whole)", em, Math.Round(em))
                 : $"= {styles.BaseFontSize:0.#} pt";
+    }
+
+    // What an element with no text colour of its own is drawn in. For the Find highlight it must be
+    // the editor's real text colour (Normal's, else the theme's editor foreground): judging the
+    // contrast of the highlight is the whole reason to look at that sample, and the dialog's own
+    // text colour is not what the match will actually be drawn in. Every other element keeps the
+    // dialog's text colour, as before.
+    // An unset Selection colour is the system highlight-text colour, matching what the editor falls
+    // back to (MainWindow.ApplySelectionStyle).
+    private Brush SampleFallbackForeground(ModeStyles styles)
+    {
+        if (SelectedKey == StyledElements.Selection) return SystemColors.HighlightTextBrush;
+        if (SelectedKey != StyledElements.SearchMatch) return SystemColors.ControlTextBrush;
+
+        return StyleResolver.Resolve(StyledElements.Normal, styles, _isDark()).Foreground
+            ?? Application.Current?.TryFindResource("EditorForegroundBrush") as Brush
+            ?? SystemColors.ControlTextBrush;
+    }
+
+    // An unset Selection background is not "no background": the editor shows AvalonEdit's own
+    // selection style, the system highlight colour at 70% opacity, so the sample mirrors it. Every
+    // other element with no background genuinely has none.
+    private Brush? SampleFallbackBackground()
+    {
+        if (SelectedKey != StyledElements.Selection) return null;
+
+        var brush = new SolidColorBrush(SystemColors.HighlightColor) { Opacity = 0.7 };
+        brush.Freeze();
+        return brush;
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────

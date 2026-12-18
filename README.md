@@ -72,6 +72,7 @@ Specified and intended for a future release, with no date attached:
 - **Find and replace** — replace matches one at a time or all at once, from the same panel as Find,
   with Ctrl+H. Replacing all counts as a single undo.
 - **Improved Markdown conformance** — better support for niche Markdown features and edge cases.
+- **Word count** — the document's word count in the status bar, beside the character count.
 
 ## Built with
 

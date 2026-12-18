@@ -141,6 +141,45 @@ public class EditorPreferencesTests
         AssertStyle(e[StyledElements.Link], fgLight: "#0065BD", fgDark: "#58A6FF");
         AssertStyle(e[StyledElements.ListMarker], fgLight: "#005CC5", fgDark: "#79C0FF");
         AssertStyle(e[StyledElements.Comment], italic: true, fgLight: "#888888", fgDark: "#8B949E");
+
+        // Not a pre-§6 value: the Find highlight was AvalonEdit's built-in LightGreen in both themes.
+        // See SearchMatchDefaults_AreBackgroundOnlyAndLegibleInDarkTheme.
+        AssertStyle(e[StyledElements.SearchMatch], bgLight: "#90EE90", bgDark: "#0B4B26");
+
+        // Everything unset, which restores AvalonEdit's own system-highlight selection — the blue
+        // every install had before this element existed.
+        AssertStyle(e[StyledElements.Selection]);
+    }
+
+    [Fact]
+    public void SearchMatchDefaults_AreBackgroundOnlyAndLegibleInDarkTheme()
+    {
+        // The Find highlight is painted under the text, so a font or text-colour default would be a
+        // setting that does nothing. Light keeps AvalonEdit's LightGreen; dark must NOT, since
+        // LightGreen under the dark theme's light text was the unreadable-match bug this element
+        // was added to fix.
+        var prefs = new EditorPreferences();
+
+        foreach (var mode in new[] { prefs.Source, prefs.Wysiwyg })
+        {
+            var style = mode.Elements[StyledElements.SearchMatch];
+            AssertStyle(style, bgLight: "#90EE90", bgDark: "#0B4B26");
+        }
+
+        Assert.Null(StyledElements.All.Single(e => e.Key == StyledElements.SearchMatch).XshdColorName);
+    }
+
+    [Fact]
+    public void SelectionDefaults_InheritTheSystemHighlightInBothModes()
+    {
+        // Unset is load-bearing here, not merely "no opinion": MainWindow.ApplySelectionStyle clears
+        // the local value for an unset colour, which is what lets AvalonEdit's style — and through it
+        // the user's Windows highlight colour — show through. A pinned default would freeze one blue.
+        var prefs = new EditorPreferences();
+
+        AssertStyle(prefs.Source.Elements[StyledElements.Selection]);
+        AssertStyle(prefs.Wysiwyg.Elements[StyledElements.Selection]);
+        Assert.Null(StyledElements.All.Single(e => e.Key == StyledElements.Selection).XshdColorName);
     }
 
     [Fact]

@@ -290,6 +290,76 @@ public partial class MainWindow : Window
         _numberedListMarkerGenerator.MarkerStyle = marker;
 
         ApplyNormalTextStyle(mode, dark);
+        ApplySearchMatchStyle(mode, dark);
+        ApplySelectionStyle(mode, dark);
+    }
+
+    /// <summary>
+    /// Applies the <c>selection</c> element to the text area's selection — which is also how Find
+    /// shows its current match, since moving to a match selects it.
+    /// </summary>
+    /// <remarks>
+    /// <b>An unset colour clears the local value rather than assigning anything</b>, so AvalonEdit's
+    /// own <c>TextArea</c> style shows through: the system highlight colour at 70% opacity, the system
+    /// highlight-text colour, and a 1px border in the highlight colour (<c>TextEditor.xaml</c>, tag
+    /// v6.3.1). That is the shipped default, and assigning a copy of it instead would stop it
+    /// tracking the user's Windows accent setting.
+    /// <para>
+    /// A chosen background replaces the border too, with none: the style's border is drawn in the
+    /// <i>system</i> colour, so keeping it would outline a custom selection in a colour the user
+    /// never picked. The chosen colour is applied opaque, so what Preferences shows is what renders.
+    /// </para>
+    /// </remarks>
+    private void ApplySelectionStyle(ModeStyles mode, bool dark)
+    {
+        var selection = StyleResolver.Resolve(StyledElements.Selection, mode, dark);
+        var textArea = Editor.TextArea;
+
+        if (selection.Background is { } background)
+        {
+            textArea.SelectionBrush = background;
+            textArea.SelectionBorder = null;
+        }
+        else
+        {
+            textArea.ClearValue(ICSharpCode.AvalonEdit.Editing.TextArea.SelectionBrushProperty);
+            textArea.ClearValue(ICSharpCode.AvalonEdit.Editing.TextArea.SelectionBorderProperty);
+        }
+
+        if (selection.Foreground is { } foreground)
+            textArea.SelectionForeground = foreground;
+        else
+            textArea.ClearValue(ICSharpCode.AvalonEdit.Editing.TextArea.SelectionForegroundProperty);
+    }
+
+    /// <summary>
+    /// Applies the <c>searchMatch</c> element — the highlight Find draws behind each match — as the
+    /// search panel's marker brush.
+    /// </summary>
+    /// <remarks>
+    /// Per mode and per theme like every other element, so it lives beside the list-marker push
+    /// rather than in <see cref="ApplySearchPanelColors"/>, which themes the panel's own chrome from
+    /// the theme dictionaries and runs only when the panel opens.
+    /// <para>
+    /// <b>An unset background falls back to the shipped default rather than to null.</b> A null
+    /// <c>MarkerBrush</c> draws nothing, leaving matches invisible, and there is no base value to
+    /// inherit from. Preferences offers no way to clear it, so this only catches a hand-edited
+    /// <c>settings.json</c>.
+    /// </para>
+    /// <para>
+    /// The layer invalidation is needed because AvalonEdit's property-changed callback only hands the
+    /// brush to its background renderer; nothing repaints the matches already on screen.
+    /// </para>
+    /// </remarks>
+    private void ApplySearchMatchStyle(ModeStyles mode, bool dark)
+    {
+        if (_searchPanel is null) return;
+
+        var defaults = _settings.LivePreview ? ModeStyles.WysiwygDefaults() : ModeStyles.SourceDefaults();
+        _searchPanel.MarkerBrush =
+            StyleResolver.Resolve(StyledElements.SearchMatch, mode, dark).Background
+            ?? StyleResolver.Resolve(StyledElements.SearchMatch, defaults, dark).Background;
+        Editor.TextArea.TextView.InvalidateLayer(ICSharpCode.AvalonEdit.Rendering.KnownLayer.Selection);
     }
 
     /// <summary>

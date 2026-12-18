@@ -43,6 +43,8 @@ MDEdit is a desktop application for creating and editing Markdown documents. It 
 - The user can type and edit text freely regardless of file format.
 - The editor supports standard text operations: undo, redo, cut, copy, paste, and select all.
 - The editor supports a find/search function within the current document, reachable via Ctrl+F or Edit → Find.
+  The current match is selected, and every other match is highlighted in a colour that keeps its
+  text readable in both themes; both colours can be changed in Preferences (§6).
 - The user can replace text in the current document, reachable via Ctrl+H or Edit → Replace. Replace
   works from the same panel as find and shares its match options, so switching between searching and
   replacing does not mean re-entering the search term. The user can replace the current match and
@@ -221,6 +223,14 @@ Highlight, superscript, subscript, task lists, tables, and emoji shortcodes are 
     underline, hyperlink and HTML comment — can override Normal with its own font family, size,
     weight, italic, text decoration, and text and background colors for both the light and dark
     themes.
+  - **Selection** sets the text and background colours of selected text, which is also how Find
+    shows its current match. Only those two colours are offered, for both themes. Left unset, the
+    default, the selection uses the system highlight colour from Windows.
+  - The last element is **Find match**: the highlight drawn behind every other match while the Find
+    panel is open. Only its background colour is offered, for both themes, since the highlight is drawn
+    beneath the text and leaves the text's own style unchanged; the other settings are shown but
+    disabled. It cannot be left unset, since a match with no highlight would be invisible. Its
+    default colours keep the text readable in both themes.
   - Any override can be left unset, in which case the element inherits it. Size is set as a
     multiplier of the base size, so changing the base rescales everything proportionally; the
     resulting point size is shown alongside.
@@ -289,6 +299,10 @@ A status bar is always visible and displays:
   one decimal place above it. Units are 1024-based and labelled KB/MB/GB, matching what Windows
   Explorer reports, so the two figures agree for a saved file.
 - The document's character count.
+- The document's word count, shown beside the character count *(planned)*. Still to be settled
+  when it is implemented: what counts as a word (whitespace-separated runs, or the rendered text
+  with Markdown markers such as `#`, `-` and `**` left out), and whether a selection also shows its
+  word count alongside its character count.
 - When text is selected, an additional section showing the number of characters selected. The section
   is hidden entirely when nothing is selected.
 - The current cursor position (line and column number).
@@ -299,8 +313,8 @@ A status bar is always visible and displays:
 The filename and the unsaved-changes indicator are deliberately **not** shown in the status bar — the
 title bar already carries both, and repeating them wastes the space.
 
-Both the size and the character count reflect the document as it currently stands, including unsaved
-edits, rather than the file as last written to disk.
+Both the size and the character count (and the word count, once implemented) reflect the document
+as it currently stands, including unsaved edits, rather than the file as last written to disk.
 
 - The character count charges each line break — however many raw characters it actually is —
   according to a user-chosen weight of 0, 1, or 2 characters, set from View → Line Breaks Count.
@@ -376,6 +390,7 @@ appear in the user-facing "Planned" lists in `README.md` and `MDEdit/samples/Rel
 carry only items marked *(planned)* in the numbered sections above. An entry leaves this section by
 being decided and promoted to a numbered requirement, not by someone starting work on it.
 
-None at present. (BBCode support was the last entry: it was decided as export-only Copy as BBCode in
-World Anvil's dialect, now in §2. BBCode import, other dialects, and BBCode as a first-class editing
-markup were not taken up.)
+None at present. (The word count was the last entry: it was promoted to a planned requirement in
+§9. Before it, BBCode support was decided as export-only Copy as BBCode in World Anvil's dialect,
+now in §2; BBCode import, other dialects, and BBCode as a first-class editing markup were not taken
+up.)

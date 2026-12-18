@@ -15,6 +15,9 @@ namespace MDEdit.Editing;
 /// <c>MarkdownLineColorizer</c> rather than by the syntax-highlighting definition — headings,
 /// blockquote and horizontal rule. Those are line-level constructs that XSHD's line-local rule
 /// matching cannot express, which is why they were colorizer-driven before this setting existed.
+/// It is also null for the three elements that are not Markdown constructs at all:
+/// <see cref="Normal"/> (the editor control's own font), <see cref="Selection"/> (the text
+/// selection) and <see cref="SearchMatch"/> (the Find panel's marker).
 /// </para>
 /// <para>
 /// <see cref="ListMarker"/> is the one element on <i>both</i> paths: its XSHD color styles the raw
@@ -58,6 +61,37 @@ internal static class StyledElements
     public const string Link = "link";
     public const string ListMarker = "listMarker";
     public const string Comment = "comment";
+
+    /// <summary>
+    /// The highlight Find (Ctrl+F) draws behind every match — the second element, after
+    /// <see cref="Normal"/>, that is not a Markdown construct.
+    /// </summary>
+    /// <remarks>
+    /// <b>Background only.</b> It is applied as AvalonEdit's <c>SearchPanel.MarkerBrush</c>, which a
+    /// background renderer paints <i>under</i> the text, so nothing it sets can reach the text's own
+    /// font or colour; Preferences disables every other attribute rather than offering settings that
+    /// would silently do nothing. See <c>MainWindow.ApplySearchMatchStyle</c>.
+    /// <para>
+    /// The background cannot be cleared to "inherit" either: there is nothing to inherit from, and a
+    /// missing marker would make matches invisible, so an unset value (only reachable by hand-editing
+    /// <c>settings.json</c>) falls back to the shipped default instead.
+    /// </para>
+    /// </remarks>
+    public const string SearchMatch = "searchMatch";
+
+    /// <summary>
+    /// The editor's text selection — which is also how Find shows its <i>current</i> match, since
+    /// moving to a match selects it. The third element that is not a Markdown construct.
+    /// </summary>
+    /// <remarks>
+    /// <b>Text and background colours only</b>, applied as the <c>TextArea</c>'s
+    /// <c>SelectionForeground</c>/<c>SelectionBrush</c>; nothing else about a selection is
+    /// styleable. Unlike <see cref="SearchMatch"/> both may be left unset, and unset is the default:
+    /// it restores AvalonEdit's own style — the system highlight colour at 70% opacity, with the
+    /// system highlight-text colour — so an install that never touches this keeps exactly the blue
+    /// selection it always had. See <c>MainWindow.ApplySelectionStyle</c>.
+    /// </remarks>
+    public const string Selection = "selection";
 
     /// <summary>
     /// The key for an ATX heading of the given level. Levels above 6 clamp to
@@ -118,5 +152,10 @@ internal static class StyledElements
         // settings onto the wrong element.
         new(Link, "Hyperlink", "Link"),
         new(Comment, "HTML comment", "Comment"),
+        // Last: editor chrome rather than Markdown constructs, so they sit apart. No XSHD colour —
+        // both are pushed onto the editor rather than compiled into a definition. Selection first,
+        // since it doubles as Find's current match and the two are judged side by side.
+        new(Selection, "Selection", null),
+        new(SearchMatch, "Find match", null),
     ];
 }

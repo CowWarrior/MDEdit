@@ -44,7 +44,7 @@ public class DefaultsRevisionTests
         // defaults, and every retuned colour had to claim to be a schema change. Pinned by driving
         // the two independently — a current-schema file with a stale defaults revision must still
         // be updated, which is the combination a plain "Version < Current" check would miss.
-        Assert.Equal(1, EditorPreferences.CurrentDefaultsRevision);
+        Assert.Equal(3, EditorPreferences.CurrentDefaultsRevision);
 
         string staleDefaults = CurrentFileJson(s =>
         {
@@ -121,6 +121,50 @@ public class DefaultsRevisionTests
         touched.TouchedElements.Add(StyledElements.Normal);
         touched.ReapplyUntouchedDefaults(ModeStyles.WysiwygDefaults());
         Assert.Equal("Comic Sans MS", touched.BaseFontFamily);
+    }
+
+    [Fact]
+    public void NewElement_ReachesAFileWrittenBeforeItExisted()
+    {
+        // Revision 2 added searchMatch. A revision-1 file has no entry for it at all, and its
+        // Elements dictionary replaces the defaults wholesale on deserialization, so without the
+        // re-apply the Find highlight would load with no colour. Both modes, since each owns one.
+        string json = CurrentFileJson(s =>
+        {
+            s.EditorPreferences.DefaultsRevision = 1;
+            s.EditorPreferences.Wysiwyg.Elements.Remove(StyledElements.SearchMatch);
+            s.EditorPreferences.Source.Elements.Remove(StyledElements.SearchMatch);
+        });
+
+        var loaded = SettingsService.Deserialize(json).EditorPreferences;
+
+        Assert.Equal("#0B4B26", loaded.Wysiwyg.Elements[StyledElements.SearchMatch].BackgroundDark);
+        Assert.Equal("#0B4B26", loaded.Source.Elements[StyledElements.SearchMatch].BackgroundDark);
+        Assert.DoesNotContain(StyledElements.SearchMatch, loaded.Wysiwyg.TouchedElements);
+    }
+
+    [Fact]
+    public void RetunedFindMatchGreen_ReachesARevisionTwoFileButNotAUserChoice()
+    {
+        // Revision 3 moved the dark Find highlight from #1A5233 to #0B4B26. A revision-2 file still
+        // carrying the old value untouched must pick up the new one; one where the user picked a
+        // colour must keep it.
+        string untouched = CurrentFileJson(s =>
+        {
+            s.EditorPreferences.DefaultsRevision = 2;
+            s.EditorPreferences.Source.Style(StyledElements.SearchMatch).BackgroundDark = "#1A5233";
+        });
+        Assert.Equal("#0B4B26",
+            SettingsService.Deserialize(untouched).EditorPreferences.Source.Elements[StyledElements.SearchMatch].BackgroundDark);
+
+        string chosen = CurrentFileJson(s =>
+        {
+            s.EditorPreferences.DefaultsRevision = 2;
+            s.EditorPreferences.Source.Style(StyledElements.SearchMatch).BackgroundDark = "#1A5233";
+            s.EditorPreferences.Source.TouchedElements.Add(StyledElements.SearchMatch);
+        });
+        Assert.Equal("#1A5233",
+            SettingsService.Deserialize(chosen).EditorPreferences.Source.Elements[StyledElements.SearchMatch].BackgroundDark);
     }
 
     [Fact]

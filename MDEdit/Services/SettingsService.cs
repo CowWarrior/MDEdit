@@ -103,7 +103,13 @@ internal sealed class EditorPreferences
     /// changes</b>; that is the entire mechanism by which the new value reaches an install whose
     /// <c>settings.json</c> was written before it.
     /// </summary>
-    public const int CurrentDefaultsRevision = 1;
+    /// <remarks>
+    /// History: 2 added the <c>searchMatch</c> element (the Find highlight). Its key is absent from
+    /// any file written before it, and the bump is what makes
+    /// <see cref="ModeStyles.ReapplyUntouchedDefaults"/> add it. 3 retuned its dark background
+    /// (#1A5233 → #0B4B26) and added the <c>selection</c> element, whose defaults are all unset.
+    /// </remarks>
+    public const int CurrentDefaultsRevision = 3;
 
     /// <summary>
     /// The defaults revision the <c>settings.json</c> this came from was written with — 0 for any
@@ -484,6 +490,26 @@ internal sealed class ModeStyles
             ForegroundLight = "#888888",
             ForegroundDark = "#8B949E",
         },
+
+        // The Find highlight, painted under the text, so only the background means anything (see
+        // StyledElements.SearchMatch). Light keeps AvalonEdit's own LightGreen, unchanged and
+        // already legible under dark text (11.8:1 against body text). Dark replaces it: LightGreen
+        // under the dark theme's #DCDCDC body text was 1.03:1, i.e. matches were unreadable. A deep
+        // green keeps the colour association while giving 7.5:1 against body text, 4.1:1 against
+        // the heading/link blue and 5.6:1 against the amber code text, and still stands out from
+        // the #1E1E1E editor surface (1.6:1). Chosen by the owner from a sample, over an earlier
+        // #1A5233. Deliberately not yellow, which Highlight (==text==) already uses.
+        [StyledElements.SearchMatch] = new()
+        {
+            BackgroundLight = "#90EE90",
+            BackgroundDark = "#0B4B26",
+        },
+
+        // Everything unset: that restores AvalonEdit's own selection style (the system highlight
+        // colour at 70% opacity, system highlight-text colour), which the owner judged legible in
+        // both themes. An explicit value would also pin one blue for every machine, where the
+        // system colour follows the user's own Windows setting.
+        [StyledElements.Selection] = new(),
     };
 
     private static ElementStyle Heading(string weight) => new()
