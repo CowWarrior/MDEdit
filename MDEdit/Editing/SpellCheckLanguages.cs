@@ -41,6 +41,33 @@ internal static class SpellCheckLanguages
         return chosen;
     }
 
+    /// <summary>
+    /// The supported languages not already in <paramref name="chosen"/>, sorted by tag — offered to be
+    /// forced alone, never part of Auto. Sorted because, unlike the user's own languages, they have no
+    /// preference order, and a stable alphabetical list is easier to scan.
+    /// </summary>
+    public static IReadOnlyList<string> Others(IReadOnlyList<string> supported, IReadOnlyList<string> chosen)
+    {
+        var others = supported
+            .Where(tag => !string.IsNullOrWhiteSpace(tag) && !chosen.Contains(tag, StringComparer.OrdinalIgnoreCase))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        others.Sort(StringComparer.OrdinalIgnoreCase);
+        return others;
+    }
+
+    /// <summary>
+    /// The persisted forced language as one of <paramref name="available"/>, spelled as listed there,
+    /// or null for Auto — including when the stored tag is no longer available (a language removed
+    /// from Windows, or a hand-edited settings file), so a stale choice degrades to checking every
+    /// language rather than to checking none.
+    /// </summary>
+    public static string? ResolveForced(string? setting, IReadOnlyList<string> available)
+    {
+        if (string.IsNullOrWhiteSpace(setting)) return null;
+        return available.FirstOrDefault(tag => string.Equals(tag, setting, StringComparison.OrdinalIgnoreCase));
+    }
+
     // "en" from "en-CA", "zh" from "zh-Hans-CN".
     private static string PrimaryLanguage(string tag)
     {

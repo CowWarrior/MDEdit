@@ -51,15 +51,21 @@ MDEdit is a desktop application for creating and editing Markdown documents. It 
   move to the next, or replace every match at once; replacing all is a single undo step, so one
   Ctrl+Z restores the document rather than unwinding the replacements one at a time *(planned)*
 - Misspelled words are underlined with a red squiggle as the user types, in both editor modes,
-  switched on or off from View → Check Spelling (on by default). Spell checking never changes the
-  text by itself:
+  switched on or off from View → Check Spelling (on by default). A selector at the right of the
+  status bar shows the current state and offers **Off**, **Auto** (the user's own Windows languages,
+  below) or one language alone: any of the user's languages, or, under More Languages, any other
+  language Windows can check. Those others can only be used alone and are never part of Auto, since
+  each extra language lets more typos through. Only languages Windows can actually check are listed.
+  Turning checking off keeps the chosen language for when it is turned back on. Spell checking
+  never changes the text by itself:
   - **Windows' own spell checker only.** MDEdit uses the Windows Spell Checking API (Windows 8 and
     later) and ships no dictionary of its own. It checks against the languages the user has added in
     Windows (Settings → Time & language → Language), several at once, so English and French can be
     mixed in one document: a word is underlined only if none of those languages knows it. Where
     Windows has no dictionary for an exact language, the nearest variant of the same language is
     used (US English for Australian English, say). With no usable language at all, the menu item is
-    disabled with an explanation.
+    disabled with an explanation and the status-bar selector is hidden. A language chosen alone that
+    Windows later stops offering falls back to Auto.
   - **Only prose is checked.** Inline code and fenced code blocks, link and image targets, emoji
     shortcodes, HTML tags and bare web addresses are skipped. A link's text and an image's alt text
     are prose and are checked.

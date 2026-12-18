@@ -367,6 +367,21 @@
                      template paints no content at rest, so these would be invisible until hovered
                      (see Resources/SearchPanelStyle.xaml, where that was first diagnosed). -->
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <!-- Spell-checking language (Requirements.md §2): Off, Auto, or one forced
+                         language. Its menu is built in code from the languages Windows offers (see
+                         RebuildSpellLanguageMenu), so nothing here names a language. Collapsed, with
+                         its separator, when Windows has no usable spell checker at all. -->
+                    <StackPanel x:Name="SpellLanguagePanel" Orientation="Horizontal">
+                        <Button x:Name="BtnSpellLanguage" Style="{StaticResource ChromeFlatButtonStyle}"
+                                MinWidth="42" Height="18" Padding="4,0"
+                                Click="BtnSpellLanguage_Click">
+                            <TextBlock x:Name="StatusSpellLanguage" Text="Auto"/>
+                            <Button.ContextMenu>
+                                <ContextMenu x:Name="MenuSpellLanguages" Placement="Top"/>
+                            </Button.ContextMenu>
+                        </Button>
+                        <TextBlock Text="  |  " Opacity="0.4" VerticalAlignment="Center"/>
+                    </StackPanel>
                     <Button x:Name="BtnZoomOut" Style="{StaticResource ChromeFlatButtonStyle}"
                             Width="18" Height="18" Content="&#x2212;" FontSize="12"
                             ToolTip="Zoom out (Ctrl+-)" Click="BtnZoomOut_Click"/>

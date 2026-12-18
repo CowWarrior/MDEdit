@@ -65,6 +65,44 @@ public class SpellCheckTests
         Assert.Empty(SpellCheckLanguages.Choose(["ja-JP", ""], Supported, "ja-JP"));
     }
 
+    // ---- SpellCheckLanguages.Others ----
+
+    [Fact]
+    public void Others_ExcludesAutosLanguages_AndSortsTheRest()
+    {
+        var others = SpellCheckLanguages.Others(["fr-FR", "en-CA", "es-ES", "fr-CA", "de-DE"], ["en-CA", "fr-CA"]);
+        Assert.Equal(["de-DE", "es-ES", "fr-FR"], others);
+    }
+
+    [Fact]
+    public void Others_IgnoresCaseAndDuplicates()
+    {
+        var others = SpellCheckLanguages.Others(["EN-ca", "es-ES", "ES-es", ""], ["en-CA"]);
+        Assert.Equal(["es-ES"], others);
+    }
+
+    // ---- SpellCheckLanguages.ResolveForced ----
+
+    [Fact]
+    public void ResolveForced_NullOrBlankMeansAuto()
+    {
+        Assert.Null(SpellCheckLanguages.ResolveForced(null, ["en-CA", "fr-CA"]));
+        Assert.Null(SpellCheckLanguages.ResolveForced("  ", ["en-CA", "fr-CA"]));
+    }
+
+    [Fact]
+    public void ResolveForced_ReturnsTheAvailableSpelling()
+    {
+        Assert.Equal("fr-CA", SpellCheckLanguages.ResolveForced("FR-ca", ["en-CA", "fr-CA"]));
+    }
+
+    [Fact]
+    public void ResolveForced_AStaleTagFallsBackToAuto_NotToNothing()
+    {
+        // A language removed from Windows must not leave the checker with no language at all.
+        Assert.Null(SpellCheckLanguages.ResolveForced("de-DE", ["en-CA", "fr-CA"]));
+    }
+
     // ---- SpellCheckText.Mask ----
 
     private static string Mask(string line)

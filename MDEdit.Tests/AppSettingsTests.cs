@@ -48,6 +48,8 @@ public class AppSettingsTests
         Assert.False(settings.CountMarkdownMarkersAsWords);
         // On: spell checking only draws underlines and never changes the text by itself.
         Assert.True(settings.CheckSpelling);
+        // Null is Auto: every language the user has added in Windows.
+        Assert.Null(settings.SpellCheckLanguage);
         // 1.0 means "exactly what Preferences says" — zoom starts non-destructive.
         Assert.Equal(1.0, settings.ZoomLevel);
         Assert.NotNull(settings.EditorPreferences);

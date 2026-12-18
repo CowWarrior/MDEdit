@@ -93,15 +93,64 @@ internal sealed class WindowsSpellChecker : IDisposable
 
     // ---- Wrapper ----
 
+    private readonly ISpellCheckerFactory _factory;
+    // Auto's checkers, one per entry in Languages, created up front.
     private readonly List<ISpellChecker> _checkers;
+    // Checkers for OtherLanguages, created the first time one is forced and kept: Windows may offer
+    // many dictionaries, and opening every one at startup would be waste for languages never used.
+    private readonly Dictionary<string, ISpellChecker> _others = new(StringComparer.OrdinalIgnoreCase);
+    // The subset Check/Suggest/AddToDictionary use: Auto's checkers, or the one forced language's.
+    private List<ISpellChecker> _active;
 
-    /// <summary>The language tags actually being checked against, in the order they were chosen.</summary>
+    /// <summary>The user's own Windows languages that can be checked — what Auto checks against.</summary>
     public IReadOnlyList<string> Languages { get; }
 
-    private WindowsSpellChecker(List<ISpellChecker> checkers, List<string> languages)
+    /// <summary>
+    /// Every other language Windows can check, offered only to be forced alone and never part of
+    /// Auto, since each language in Auto makes it more lenient.
+    /// </summary>
+    public IReadOnlyList<string> OtherLanguages { get; }
+
+    /// <summary><see cref="Languages"/> then <see cref="OtherLanguages"/>: every tag that can be forced.</summary>
+    public IReadOnlyList<string> AllLanguages => [.. Languages, .. OtherLanguages];
+
+    private WindowsSpellChecker(ISpellCheckerFactory factory, List<ISpellChecker> checkers, List<string> languages, IReadOnlyList<string> others)
     {
+        _factory = factory;
         _checkers = checkers;
+        _active = checkers;
         Languages = languages;
+        OtherLanguages = others;
+    }
+
+    /// <summary>
+    /// Checks against <paramref name="languageTag"/> alone, or against every language in
+    /// <see cref="Languages"/> when it is null (Auto). Callers resolve the tag through
+    /// <see cref="SpellCheckLanguages.ResolveForced"/> against <see cref="AllLanguages"/> first, so an
+    /// unknown tag means Auto here too. Returns false, and falls back to Auto, when a language from
+    /// <see cref="OtherLanguages"/> fails to open.
+    /// </summary>
+    public bool SetActiveLanguage(string? languageTag)
+    {
+        _active = _checkers;
+        if (languageTag is null) return true;
+
+        for (int i = 0; i < Languages.Count; i++)
+        {
+            if (!string.Equals(Languages[i], languageTag, StringComparison.OrdinalIgnoreCase)) continue;
+            _active = [_checkers[i]];
+            return true;
+        }
+
+        if (!OtherLanguages.Contains(languageTag, StringComparer.OrdinalIgnoreCase)) return false;
+        if (!_others.TryGetValue(languageTag, out var checker))
+        {
+            try { checker = _factory.CreateSpellChecker(languageTag); }
+            catch (COMException) { return false; }
+            _others[languageTag] = checker;
+        }
+        _active = [checker];
+        return true;
     }
 
     /// <summary>
@@ -131,7 +180,10 @@ internal sealed class WindowsSpellChecker : IDisposable
                 catch (COMException) { /* that one language is unusable; keep the rest */ }
             }
 
-            return checkers.Count == 0 ? null : new WindowsSpellChecker(checkers, languages);
+            // With none of the user's own languages usable, Auto would check nothing, so the feature
+            // stays unavailable rather than showing a selector whose default does nothing.
+            if (checkers.Count == 0) return null;
+            return new WindowsSpellChecker(factory, checkers, languages, SpellCheckLanguages.Others(supported, languages));
         }
         catch (Exception ex) when (ex is COMException or InvalidCastException or TypeLoadException or PlatformNotSupportedException)
         {
@@ -150,7 +202,7 @@ internal sealed class WindowsSpellChecker : IDisposable
         try
         {
             HashSet<SpellingRange>? common = null;
-            foreach (var checker in _checkers)
+            foreach (var checker in _active)
             {
                 var flagged = ReadErrors(checker.Check(text));
                 if (common is null) common = flagged;
@@ -178,7 +230,7 @@ internal sealed class WindowsSpellChecker : IDisposable
         var suggestions = new List<string>();
         try
         {
-            foreach (var checker in _checkers)
+            foreach (var checker in _active)
             {
                 if (ReadErrors(checker.Check(word)).Count == 0) continue; // this language accepts it
                 foreach (var suggestion in ReadAll(checker.Suggest(word)))
@@ -194,11 +246,13 @@ internal sealed class WindowsSpellChecker : IDisposable
 
     /// <summary>
     /// Adds <paramref name="word"/> to Windows' user dictionary for every active language, so no
-    /// language flags it again — here or in any other application using the same API.
+    /// language flags it again — here or in any other application using the same API. With a forced
+    /// language, only that language's list gets it: a French name added while checking French alone
+    /// shouldn't quietly become English too.
     /// </summary>
     public void AddToDictionary(string word)
     {
-        foreach (var checker in _checkers)
+        foreach (var checker in _active)
         {
             try { checker.Add(word); }
             catch (COMException) { /* best effort per language */ }
@@ -207,9 +261,12 @@ internal sealed class WindowsSpellChecker : IDisposable
 
     public void Dispose()
     {
-        foreach (var checker in _checkers)
+        foreach (var checker in _checkers.Concat(_others.Values))
             Marshal.FinalReleaseComObject(checker);
         _checkers.Clear();
+        _others.Clear();
+        _active = [];
+        Marshal.FinalReleaseComObject(_factory);
     }
 
     private static HashSet<SpellingRange> ReadErrors(IEnumSpellingError errors)
