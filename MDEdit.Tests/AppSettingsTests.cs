@@ -44,6 +44,8 @@ public class AppSettingsTests
         Assert.False(settings.DefaultAppsPromptShown);
         Assert.False(settings.ConvertEmojiOnSave);
         Assert.Equal(2, settings.LineBreakCharWeight);
+        // Off: the word count approximates the rendered text unless markers are asked for.
+        Assert.False(settings.CountMarkdownMarkersAsWords);
         // 1.0 means "exactly what Preferences says" — zoom starts non-destructive.
         Assert.Equal(1.0, settings.ZoomLevel);
         Assert.NotNull(settings.EditorPreferences);

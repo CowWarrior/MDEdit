@@ -954,9 +954,15 @@ public partial class MainWindow : Window
         var selected = Editor.SelectionLength;
         var visibility = selected > 0 ? Visibility.Visible : Visibility.Collapsed;
         StatusSelection.Visibility = visibility;
-        StatusSelectionSeparator.Visibility = visibility;
+        StatusWordSelection.Visibility = visibility;
         if (selected > 0)
+        {
             StatusSelection.Text = StatusFormatter.FormatSelectionCount(selected);
+            // Costs only the selection's own length, and only while something is selected, so the
+            // ordinary arrow-key path still never materializes the document.
+            StatusWordSelection.Text = StatusFormatter.FormatSelectionCount(
+                WordCounter.Count(Editor.SelectedText, _settings.CountMarkdownMarkersAsWords));
+        }
     }
 
     // Size and character count — separated from UpdateStatusBar because computing the byte count
@@ -976,6 +982,10 @@ public partial class MainWindow : Window
         // line break, regardless of what it actually is in the raw text. See CharacterCounter.
         var charCount = CharacterCounter.Count(Editor.Document, _settings.LineBreakCharWeight);
         StatusCharCount.Text = StatusFormatter.FormatCharacterCount(charCount);
+        // Reuses the text already materialized for the byte count, so this adds one pass over it
+        // rather than a second copy. See WordCounter for what counts as a word.
+        StatusWordCount.Text = StatusFormatter.FormatWordCount(
+            WordCounter.Count(text, _settings.CountMarkdownMarkersAsWords));
     }
 
     // ── Live preview (WYSIWYG) ────────────────────────────────────────────
@@ -1234,6 +1244,9 @@ public partial class MainWindow : Window
         MenuLineNumbers.IsChecked = _settings.ShowLineNumbers;
         // Checkmark only — this setting has no effect until a save, so there is nothing to apply.
         MenuConvertEmojiOnSave.IsChecked = _settings.ConvertEmojiOnSave;
+        // Checkmark only — the counts it affects are computed by UpdateDocumentStats/UpdateStatusBar,
+        // which read the setting directly.
+        MenuCountMarkersAsWords.IsChecked = _settings.CountMarkdownMarkersAsWords;
         // settings.json is user-editable, so the persisted list is re-checked rather than trusted.
         _settings.RecentFiles = RecentFiles.Sanitize(_settings.RecentFiles);
         RebuildRecentFilesMenu();
@@ -1371,6 +1384,17 @@ public partial class MainWindow : Window
     private void MenuLineBreakZero_Click(object sender, RoutedEventArgs e) => SetLineBreakCharWeight(0);
     private void MenuLineBreakOne_Click(object sender, RoutedEventArgs e)  => SetLineBreakCharWeight(1);
     private void MenuLineBreakTwo_Click(object sender, RoutedEventArgs e)  => SetLineBreakCharWeight(2);
+
+    // ── Word count markers (Requirements.md §9) ──────────────────────────────
+    private void MenuCountMarkersAsWords_Click(object sender, RoutedEventArgs e)
+    {
+        // IsCheckable flips IsChecked before Click is raised, so it already holds the new state.
+        _settings.CountMarkdownMarkersAsWords = MenuCountMarkersAsWords.IsChecked;
+        SettingsService.Save(_settings);
+        // Both figures depend on it: the document total and, if there is one, the selection's.
+        UpdateDocumentStats();
+        UpdateStatusBar();
+    }
 
     // ── Zoom (Requirements.md §6) ─────────────────────────────────────────
     // Zoom scales the editor's rendered text without touching the sizes Preferences stores — see

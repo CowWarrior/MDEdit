@@ -160,6 +160,9 @@
                     <MenuItem x:Name="MenuLineBreakOne"  Header="_1 Character"  IsCheckable="True" Click="MenuLineBreakOne_Click"/>
                     <MenuItem x:Name="MenuLineBreakTwo"  Header="_2 Characters" IsCheckable="True" IsChecked="True" Click="MenuLineBreakTwo_Click"/>
                 </MenuItem>
+                <MenuItem x:Name="MenuCountMarkersAsWords" Header="Count Markdown Mar_kers as Words" IsCheckable="True"
+                          Click="MenuCountMarkersAsWords_Click"
+                          ToolTip="When on, markers standing on their own, such as # or - or **, count as words in the status bar. When off, the count matches the text a reader sees."/>
                 <!-- Zoom (Requirements.md §6). In/Out/Reset only, matching Notepad; the preset levels
                      live in the status bar's drop-down instead. InputGestureText is written by hand
                      because these are InputBindings, not a RoutedUICommand's own gestures. -->
@@ -342,9 +345,13 @@
                     <TextBlock x:Name="StatusFileSize" Text="0 bytes"/>
                     <TextBlock Text="  |  " Opacity="0.4"/>
                     <TextBlock x:Name="StatusCharCount" Text="0 characters"/>
-                    <!-- Prefix and text hide together, so no dangling divider with no selection. -->
-                    <TextBlock x:Name="StatusSelectionSeparator" Text="  |  " Opacity="0.4" Visibility="Collapsed"/>
-                    <TextBlock x:Name="StatusSelection" Visibility="Collapsed"/>
+                    <!-- "2.1 KB | 1,234 characters (56 selected) | 210 words (12 selected)". The pipe
+                         separates only the kinds of information; each selection figure sits in
+                         parentheses beside its own count, and is collapsed with no selection. -->
+                    <TextBlock x:Name="StatusSelection" Margin="4,0,0,0" Visibility="Collapsed"/>
+                    <TextBlock Text="  |  " Opacity="0.4"/>
+                    <TextBlock x:Name="StatusWordCount" Text="0 words"/>
+                    <TextBlock x:Name="StatusWordSelection" Margin="4,0,0,0" Visibility="Collapsed"/>
                 </StackPanel>
 
                 <!-- Zoom (Requirements.md §6). Deliberately on the right, beside Ln/Col: the left

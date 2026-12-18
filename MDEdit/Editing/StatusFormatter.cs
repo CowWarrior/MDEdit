@@ -49,11 +49,26 @@ internal static class StatusFormatter
         return count == 1 ? "1 character" : $"{count.ToString("N0", provider)} characters";
     }
 
-    /// <summary>"56 selected" — shown only while a selection exists.</summary>
+    /// <summary>"1,234 words".</summary>
+    public static string FormatWordCount(int count, IFormatProvider? provider = null)
+    {
+        provider ??= CultureInfo.CurrentCulture;
+        return count == 1 ? "1 word" : $"{count.ToString("N0", provider)} words";
+    }
+
+    /// <summary>
+    /// "(56 selected)" — shown only while a selection exists, right after both the character count
+    /// and the word count, each with its own figure.
+    /// </summary>
+    /// <remarks>
+    /// In parentheses rather than behind another pipe, at the owner's request: the pipe separates
+    /// only the kinds of information (size, characters, words), so a figure that qualifies the count
+    /// before it reads as part of that count rather than as a fourth kind.
+    /// </remarks>
     public static string FormatSelectionCount(int count, IFormatProvider? provider = null)
     {
         provider ??= CultureInfo.CurrentCulture;
-        return $"{count.ToString("N0", provider)} selected";
+        return $"({count.ToString("N0", provider)} selected)";
     }
 
     /// <summary>

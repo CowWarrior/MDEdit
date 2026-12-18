@@ -6,6 +6,12 @@ update, so you always know what's new.
 
 ## Recent changes
 
+### Version 1.2.1
+
+- Added a word count to the status bar, beside the character count, with the selected count in brackets. View → Count Markdown Markers as Words decides whether symbols such as # and - count.
+- Find matches are now easy to read in the dark theme, and Preferences lets you change the colour of Find matches and of selected text.
+- MDEdit now sets itself up to open Markdown files even when another editor installed first stopped Windows from registering it.
+
 ### Version 1.2.0
 
 - Added Edit → Copy as BBCode, which copies your selection or the whole document in World Anvil's BBCode, ready to paste into an article. Emoji become matching icons, since World Anvil does not accept emoji.
@@ -92,7 +98,6 @@ Specified and intended for a future release, with no date attached:
 
 - Find and replace — replace matches one at a time or all at once, from the same panel you search in, with Ctrl+H. Replacing everything counts as a single undo, so one Ctrl+Z puts it all back.
 - Improved Markdown conformance — better handling of less common Markdown syntax and edge cases.
-- Word count — see how many words your document has, in the status bar next to the character count.
 
 ---
 

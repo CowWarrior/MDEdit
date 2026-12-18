@@ -46,6 +46,11 @@ internal sealed class AppSettings
     // that was the only behavior before this setting existed (Editor.Document.TextLength counts
     // a CRLF literally). See Editing/CharacterCounter.
     public int LineBreakCharWeight { get; set; } = 2;
+    // Whether the status bar's word count includes Markdown markers such as "#", "-" and "**"
+    // standing on their own (Requirements.md §9, View > Count Markdown Markers as Words). Defaults
+    // to FALSE, so the count approximates what a reader of the rendered document sees. A view
+    // setting the Preferences dialog never shows, hence top-level. See Editing/WordCounter.
+    public bool CountMarkdownMarkersAsWords { get; set; }
     // Editor zoom as a multiplier of the configured base sizes, 0.10–5.00 (Requirements.md §6,
     // View > Zoom). 1.0 means "exactly what Preferences says", so zoom is always relative to the
     // user's own styling rather than to a fixed point size. Deliberately NOT in EditorPreferences,

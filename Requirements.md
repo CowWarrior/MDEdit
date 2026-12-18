@@ -299,12 +299,11 @@ A status bar is always visible and displays:
   one decimal place above it. Units are 1024-based and labelled KB/MB/GB, matching what Windows
   Explorer reports, so the two figures agree for a saved file.
 - The document's character count.
-- The document's word count, shown beside the character count *(planned)*. Still to be settled
-  when it is implemented: what counts as a word (whitespace-separated runs, or the rendered text
-  with Markdown markers such as `#`, `-` and `**` left out), and whether a selection also shows its
-  word count alongside its character count.
-- When text is selected, an additional section showing the number of characters selected. The section
-  is hidden entirely when nothing is selected.
+- The document's word count, to the right of the character count.
+- When text is selected, the number of characters and of words selected, each in parentheses right
+  after its own count; hidden entirely when nothing is selected. The pipe separates only the kinds
+  of information: `2.1 KB | 1,234 characters | 210 words`, or with a selection
+  `2.1 KB | 1,234 characters (56 selected) | 210 words (12 selected)`.
 - The current cursor position (line and column number).
 - The current zoom level (§6), with a button either side to step it down or up, and a list of common
   levels shown by clicking the level itself. This is the only part of the status bar the user can
@@ -313,13 +312,19 @@ A status bar is always visible and displays:
 The filename and the unsaved-changes indicator are deliberately **not** shown in the status bar — the
 title bar already carries both, and repeating them wastes the space.
 
-Both the size and the character count (and the word count, once implemented) reflect the document
-as it currently stands, including unsaved edits, rather than the file as last written to disk.
+The size, the character count and the word count all reflect the document as it currently stands,
+including unsaved edits, rather than the file as last written to disk.
 
 - The character count charges each line break — however many raw characters it actually is —
   according to a user-chosen weight of 0, 1, or 2 characters, set from View → Line Breaks Count.
   The default is 2, matching a literal CRLF, so an existing document's displayed count is
   unaffected unless the user changes the setting.
+- The word count counts what a reader of the rendered document sees by default: Markdown markers
+  standing on their own (`#`, `-`, `**`, `>`, a table's `|`, a horizontal rule) are not words, nor
+  are a line's leading list or task markers (`1.`, `[x]`) or a code fence's delimiter lines.
+  Markers attached to a word, as in `**bold**`, leave it one word. View → Count Markdown Markers as
+  Words switches to counting every run of non-space characters instead, as a plain-text counter
+  would. The count is an approximation, not a full Markdown parse.
 
 ## 10. Sample Documents
 

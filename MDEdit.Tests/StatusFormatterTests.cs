@@ -67,10 +67,20 @@ public class StatusFormatterTests
     }
 
     [Theory]
-    [InlineData(1, "1 selected")]
-    [InlineData(56, "56 selected")]
-    [InlineData(12345, "12,345 selected")]
-    public void FormatSelectionCount_UsesGrouping(int count, string expected)
+    [InlineData(0, "0 words")]
+    [InlineData(1, "1 word")]
+    [InlineData(2, "2 words")]
+    [InlineData(12345, "12,345 words")]
+    public void FormatWordCount_UsesGroupingAndSingularForm(int count, string expected)
+    {
+        Assert.Equal(expected, StatusFormatter.FormatWordCount(count, Inv));
+    }
+
+    [Theory]
+    [InlineData(1, "(1 selected)")]
+    [InlineData(56, "(56 selected)")]
+    [InlineData(12345, "(12,345 selected)")]
+    public void FormatSelectionCount_IsParenthesizedWithGrouping(int count, string expected)
     {
         Assert.Equal(expected, StatusFormatter.FormatSelectionCount(count, Inv));
     }
