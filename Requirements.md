@@ -50,6 +50,23 @@ MDEdit is a desktop application for creating and editing Markdown documents. It 
   replacing does not mean re-entering the search term. The user can replace the current match and
   move to the next, or replace every match at once; replacing all is a single undo step, so one
   Ctrl+Z restores the document rather than unwinding the replacements one at a time *(planned)*
+- Misspelled words are underlined with a red squiggle as the user types, in both editor modes,
+  switched on or off from View → Check Spelling (on by default). Spell checking never changes the
+  text by itself:
+  - **Windows' own spell checker only.** MDEdit uses the Windows Spell Checking API (Windows 8 and
+    later) and ships no dictionary of its own. It checks against the languages the user has added in
+    Windows (Settings → Time & language → Language), several at once, so English and French can be
+    mixed in one document: a word is underlined only if none of those languages knows it. Where
+    Windows has no dictionary for an exact language, the nearest variant of the same language is
+    used (US English for Australian English, say). With no usable language at all, the menu item is
+    disabled with an explanation.
+  - **Only prose is checked.** Inline code and fenced code blocks, link and image targets, emoji
+    shortcodes, HTML tags and bare web addresses are skipped. A link's text and an image's alt text
+    are prose and are checked.
+  - **Suggestions on request only.** Right-clicking an underlined word offers up to six suggestions;
+    picking one replaces that word, as one undo step. Add to Dictionary adds the word to Windows' own
+    per-user word list, so it stops being underlined in MDEdit and in other applications using the
+    same Windows spell checker. Right-clicking anywhere else does nothing, as before.
 - The user can copy the document as **World Anvil BBCode** from Edit → Copy as BBCode, for pasting
   into World Anvil's editor. It converts the lines the selection touches, or the whole document when
   nothing is selected, widened so a table or fenced code block is never cut in half. It is export
@@ -395,7 +412,7 @@ appear in the user-facing "Planned" lists in `README.md` and `MDEdit/samples/Rel
 carry only items marked *(planned)* in the numbered sections above. An entry leaves this section by
 being decided and promoted to a numbered requirement, not by someone starting work on it.
 
-None at present. (The word count was the last entry: it was promoted to a planned requirement in
-§9. Before it, BBCode support was decided as export-only Copy as BBCode in World Anvil's dialect,
-now in §2; BBCode import, other dialects, and BBCode as a first-class editing markup were not taken
-up.)
+(Spell checking was promoted from here to a requirement in §2, now implemented. The word count
+before it went to §9, also implemented. Before that, BBCode
+support was decided as export-only Copy as BBCode in World Anvil's dialect, now in §2; BBCode
+import, other dialects, and BBCode as a first-class editing markup were not taken up.)

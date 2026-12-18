@@ -140,6 +140,11 @@
                           IsCheckable="True"
                           ToolTip="Off by default: fetching an image from the web tells its host that this document was opened."
                           Click="MenuLoadRemoteImages_Click"/>
+                <MenuItem x:Name="MenuCheckSpelling"
+                          Header="Check _Spelling"
+                          IsCheckable="True"
+                          ToolTip="Underlines misspelled words using Windows' own spell checker and the languages installed in Windows. Right-click an underlined word for suggestions; nothing changes unless you pick one."
+                          Click="MenuCheckSpelling_Click"/>
                 <MenuItem x:Name="MenuConvertEmojiOnSave"
                           Header="Convert _Emoji on Save"
                           IsCheckable="True"

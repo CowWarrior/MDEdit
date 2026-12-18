@@ -51,6 +51,10 @@ internal sealed class AppSettings
     // to FALSE, so the count approximates what a reader of the rendered document sees. A view
     // setting the Preferences dialog never shows, hence top-level. See Editing/WordCounter.
     public bool CountMarkdownMarkersAsWords { get; set; }
+    // Whether misspelled words are underlined (Requirements.md §2, View > Check Spelling). Defaults
+    // to TRUE: it only ever draws, never changes the text, so having it on costs nothing a user
+    // didn't see. Top-level for the same reason as the toggles above. See Services/WindowsSpellChecker.
+    public bool CheckSpelling { get; set; } = true;
     // Editor zoom as a multiplier of the configured base sizes, 0.10–5.00 (Requirements.md §6,
     // View > Zoom). 1.0 means "exactly what Preferences says", so zoom is always relative to the
     // user's own styling rather than to a fixed point size. Deliberately NOT in EditorPreferences,

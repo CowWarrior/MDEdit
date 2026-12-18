@@ -74,6 +74,10 @@ public partial class MainWindow : Window
     private readonly BlockquoteAccentBarRenderer _blockquoteAccentBarRenderer; // needs _colorizer, so built in the ctor
     private readonly TableGridRenderer _tableGridRenderer; // needs _tableRowGenerator, so built in the ctor
     private readonly HorizontalRuleRenderer _horizontalRuleRenderer; // needs _horizontalRuleGenerator, so built in the ctor
+    // Windows' own spell checker (Requirements.md §2), or null where the API or every one of the
+    // user's Windows languages is unavailable — in which case View > Check Spelling is disabled.
+    private readonly WindowsSpellChecker? _spellChecker = WindowsSpellChecker.TryCreate();
+    private readonly SpellCheckRenderer _spellCheckRenderer; // needs _spellChecker, so built in the ctor
     // WYSIWYG renders prose in a document font; source mode (and the XSHD code colors) use the
     // code font — both come from AppSettings.EditorPreferences (Requirements.md §6) and are
     // (re)derived by ApplyEditorPreferences, not compile-time constants, so Preferences can change
@@ -102,6 +106,7 @@ public partial class MainWindow : Window
         _tableGridRenderer = new TableGridRenderer(_tableRowGenerator);
         _horizontalRuleRenderer = new HorizontalRuleRenderer(_horizontalRuleGenerator, _colorizer);
         _blockquoteAccentBarRenderer = new BlockquoteAccentBarRenderer(_colorizer, _blockquoteMarkerGenerator);
+        _spellCheckRenderer = new SpellCheckRenderer(text => _spellChecker?.Check(text) ?? []);
         InitializeComponent();
         // A rendered table's delimiter row is replaced with a zero-size element, but the visual line
         // still claims a full line height — so it read as an empty row rather than a separator.
@@ -145,6 +150,11 @@ public partial class MainWindow : Window
         Editor.TextArea.TextView.BackgroundRenderers.Add(_blockquoteAccentBarRenderer);
         Editor.TextArea.TextView.BackgroundRenderers.Add(_tableGridRenderer);
         Editor.TextArea.TextView.BackgroundRenderers.Add(_horizontalRuleRenderer);
+        Editor.TextArea.TextView.BackgroundRenderers.Add(_spellCheckRenderer);
+        // The editor had no context menu before spell checking; this one is filled per right-click
+        // and only ever opens over an underlined word — see Editor_ContextMenuOpening.
+        Editor.ContextMenu = new ContextMenu();
+        Editor.ContextMenuOpening += Editor_ContextMenuOpening;
         // A remote image's bitmap arrives long after ConstructElement returned, and AvalonEdit
         // captures an inline object's DesiredSize at construction time — so a late arrival can't
         // resize its own line. The loader asks for a redraw instead, which re-runs
@@ -1247,6 +1257,7 @@ public partial class MainWindow : Window
         // Checkmark only — the counts it affects are computed by UpdateDocumentStats/UpdateStatusBar,
         // which read the setting directly.
         MenuCountMarkersAsWords.IsChecked = _settings.CountMarkdownMarkersAsWords;
+        ApplyCheckSpelling();
         // settings.json is user-editable, so the persisted list is re-checked rather than trusted.
         _settings.RecentFiles = RecentFiles.Sanitize(_settings.RecentFiles);
         RebuildRecentFilesMenu();
@@ -1384,6 +1395,94 @@ public partial class MainWindow : Window
     private void MenuLineBreakZero_Click(object sender, RoutedEventArgs e) => SetLineBreakCharWeight(0);
     private void MenuLineBreakOne_Click(object sender, RoutedEventArgs e)  => SetLineBreakCharWeight(1);
     private void MenuLineBreakTwo_Click(object sender, RoutedEventArgs e)  => SetLineBreakCharWeight(2);
+
+    // ── Spell checking (Requirements.md §2) ───────────────────────────────────
+    // Underline only: nothing here changes the document except a suggestion the user picks from the
+    // right-click menu, and that replaces exactly the one word, as one undo step.
+
+    private void ApplyCheckSpelling()
+    {
+        bool available = _spellChecker is not null;
+        MenuCheckSpelling.IsChecked = available && _settings.CheckSpelling;
+        MenuCheckSpelling.IsEnabled = available;
+        if (!available)
+        {
+            MenuCheckSpelling.ToolTip = "Not available: Windows has no spell-checking dictionary for any of your languages (Settings → Time & language → Language).";
+            // A disabled item swallows mouse events, tooltip included, so the reason would never show.
+            ToolTipService.SetShowOnDisabled(MenuCheckSpelling, true);
+        }
+
+        _spellCheckRenderer.Enabled = available && _settings.CheckSpelling;
+        Editor.TextArea.TextView.InvalidateLayer(ICSharpCode.AvalonEdit.Rendering.KnownLayer.Selection);
+    }
+
+    private void MenuCheckSpelling_Click(object sender, RoutedEventArgs e)
+    {
+        // IsCheckable flips IsChecked before Click is raised, so it already holds the new state.
+        _settings.CheckSpelling = MenuCheckSpelling.IsChecked;
+        SettingsService.Save(_settings);
+        ApplyCheckSpelling();
+    }
+
+    // Fills the editor's context menu for the word under the pointer (or the caret, when opened from
+    // the keyboard), and cancels it anywhere else, so a right-click on correct text does what it
+    // always did: nothing.
+    private void Editor_ContextMenuOpening(object sender, ContextMenuEventArgs e)
+    {
+        if (!FillSpellingMenu(fromKeyboard: e.CursorLeft < 0 || e.CursorTop < 0)) e.Handled = true;
+    }
+
+    private bool FillSpellingMenu(bool fromKeyboard)
+    {
+        if (_spellChecker is null || !_spellCheckRenderer.Enabled || Editor.ContextMenu is not { } menu) return false;
+
+        var doc = Editor.Document;
+        int offset;
+        if (fromKeyboard)
+            offset = Editor.CaretOffset;
+        else if (Editor.GetPositionFromPoint(Mouse.GetPosition(Editor)) is { } position)
+            offset = doc.GetOffset(position.Location);
+        else
+            return false;
+
+        var line = doc.GetLineByOffset(offset);
+        if (SpellCheckText.At(_spellCheckRenderer.ErrorsOn(doc, line), offset - line.Offset) is not { } range)
+            return false;
+
+        int start = line.Offset + range.Start;
+        var word = doc.GetText(start, range.Length);
+
+        menu.Items.Clear();
+        var suggestions = _spellChecker.Suggest(word);
+        if (suggestions.Count == 0)
+            menu.Items.Add(new MenuItem { Header = "(No suggestions)", IsEnabled = false });
+        foreach (var suggestion in suggestions)
+        {
+            // Doubled underscores: WPF would otherwise eat one as an access-key marker.
+            var item = new MenuItem { Header = suggestion.Replace("_", "__"), FontWeight = FontWeights.Bold };
+            item.Click += (_, _) => ReplaceMisspelling(start, word, suggestion);
+            menu.Items.Add(item);
+        }
+
+        menu.Items.Add(new Separator());
+        var add = new MenuItem { Header = "_Add to Dictionary" };
+        add.Click += (_, _) =>
+        {
+            _spellChecker.AddToDictionary(word);
+            _spellCheckRenderer.Invalidate();
+            Editor.TextArea.TextView.InvalidateLayer(ICSharpCode.AvalonEdit.Rendering.KnownLayer.Selection);
+        };
+        menu.Items.Add(add);
+        return true;
+    }
+
+    private void ReplaceMisspelling(int start, string word, string replacement)
+    {
+        var doc = Editor.Document;
+        // The menu captured the word's position when it opened; make sure it is still that word.
+        if (start + word.Length > doc.TextLength || doc.GetText(start, word.Length) != word) return;
+        doc.Replace(start, word.Length, replacement);
+    }
 
     // ── Word count markers (Requirements.md §9) ──────────────────────────────
     private void MenuCountMarkersAsWords_Click(object sender, RoutedEventArgs e)
@@ -1548,6 +1647,7 @@ public partial class MainWindow : Window
     {
         // SystemEvents holds a static reference; unhook so the window can be collected.
         SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+        _spellChecker?.Dispose();
         base.OnClosed(e);
     }
 
