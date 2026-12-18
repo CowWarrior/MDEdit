@@ -1,0 +1,140 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<asmv1:assembly xsi:schemaLocation="urn:schemas-microsoft-com:asm.v1 assembly.adaptive.xsd" manifestVersion="1.0" xmlns:asmv1="urn:schemas-microsoft-com:asm.v1" xmlns="urn:schemas-microsoft-com:asm.v2" xmlns:asmv2="urn:schemas-microsoft-com:asm.v2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:co.v1="urn:schemas-microsoft-com:clickonce.v1" xmlns:asmv3="urn:schemas-microsoft-com:asm.v3" xmlns:dsig="http://www.w3.org/2000/09/xmldsig#" xmlns:co.v2="urn:schemas-microsoft-com:clickonce.v2">
+  <asmv1:assemblyIdentity name="MDEdit.exe" version="1.2.1.122" publicKeyToken="c672f1c331a45dc5" language="neutral" processorArchitecture="msil" type="win32" />
+  <description asmv2:iconFile="Resources\AppIcon.ico" xmlns="urn:schemas-microsoft-com:asm.v1" />
+  <application />
+  <entryPoint>
+    <assemblyIdentity name="Launcher" version="8.0.0.0" language="neutral" processorArchitecture="msil" />
+    <commandLine file="Launcher.exe" parameters="" />
+  </entryPoint>
+  <trustInfo>
+    <security>
+      <applicationRequestMinimum>
+        <PermissionSet Unrestricted="true" ID="Custom" SameSite="site" />
+        <defaultAssemblyRequest permissionSetReference="Custom" />
+      </applicationRequestMinimum>
+      <requestedPrivileges xmlns="urn:schemas-microsoft-com:asm.v3">
+        <!--
+          UAC Manifest Options
+          If you want to change the Windows User Account Control level replace the
+          requestedExecutionLevel node with one of the following.
+
+        <requestedExecutionLevel  level="asInvoker" uiAccess="false" />
+        <requestedExecutionLevel  level="requireAdministrator" uiAccess="false" />
+        <requestedExecutionLevel  level="highestAvailable" uiAccess="false" />
+
+         If you want to utilize File and Registry Virtualization for backward
+         compatibility then delete the requestedExecutionLevel node.
+    -->
+        <requestedExecutionLevel level="asInvoker" uiAccess="false" />
+      </requestedPrivileges>
+    </security>
+  </trustInfo>
+  <dependency>
+    <dependentOS>
+      <osVersionInfo>
+        <os majorVersion="5" minorVersion="1" buildNumber="2600" servicePackMajor="0" />
+      </osVersionInfo>
+    </dependentOS>
+  </dependency>
+  <dependency>
+    <dependentAssembly dependencyType="preRequisite" allowDelayedBinding="true">
+      <assemblyIdentity name="Microsoft.Windows.CommonLanguageRuntime" version="4.0.30319.0" />
+    </dependentAssembly>
+  </dependency>
+  <dependency>
+    <dependentAssembly dependencyType="install" allowDelayedBinding="true" codebase="Launcher.exe" size="23920">
+      <assemblyIdentity name="Launcher" version="8.0.0.0" language="neutral" processorArchitecture="msil" />
+      <hash>
+        <dsig:Transforms>
+          <dsig:Transform Algorithm="urn:schemas-microsoft-com:HashTransforms.Identity" />
+        </dsig:Transforms>
+        <dsig:DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha256" />
+        <dsig:DigestValue>js4Z3a3yL7sM0u3qpDkPGdWtQqzt74Tlo/g50t9d5nE=</dsig:DigestValue>
+      </hash>
+    </dependentAssembly>
+  </dependency>
+  <file name="ICSharpCode.AvalonEdit.dll" size="622080">
+    <hash>
+      <dsig:Transforms>
+        <dsig:Transform Algorithm="urn:schemas-microsoft-com:HashTransforms.Identity" />
+      </dsig:Transforms>
+      <dsig:DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha256" />
+      <dsig:DigestValue>1BE40uF5mOd666Cl3N7aqgjCYBqnLbamt7m1aRA3JRU=</dsig:DigestValue>
+    </hash>
+  </file>
+  <file name="LICENSE.txt" size="679">
+    <hash>
+      <dsig:Transforms>
+        <dsig:Transform Algorithm="urn:schemas-microsoft-com:HashTransforms.Identity" />
+      </dsig:Transforms>
+      <dsig:DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha256" />
+      <dsig:DigestValue>4zBYP9JC+pecdaB2oQwcM6GIhvbdvo8RHsRYfBop2oc=</dsig:DigestValue>
+    </hash>
+  </file>
+  <file name="MDEdit.deps.json" size="1141">
+    <hash>
+      <dsig:Transforms>
+        <dsig:Transform Algorithm="urn:schemas-microsoft-com:HashTransforms.Identity" />
+      </dsig:Transforms>
+      <dsig:DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha256" />
+      <dsig:DigestValue>Bg8SHIpdVnrtKjgA8kb9bEnSWs3aUyCt0C5Y7HJT7ho=</dsig:DigestValue>
+    </hash>
+  </file>
+  <file name="MDEdit.dll" size="309104">
+    <hash>
+      <dsig:Transforms>
+        <dsig:Transform Algorithm="urn:schemas-microsoft-com:HashTransforms.Identity" />
+      </dsig:Transforms>
+      <dsig:DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha256" />
+      <dsig:DigestValue>4A16gS8Y3M3Phi++UshVVlI1EMOmlubEFYkVtDWjJ0Q=</dsig:DigestValue>
+    </hash>
+  </file>
+  <file name="MDEdit.exe" size="194928">
+    <hash>
+      <dsig:Transforms>
+        <dsig:Transform Algorithm="urn:schemas-microsoft-com:HashTransforms.Identity" />
+      </dsig:Transforms>
+      <dsig:DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha256" />
+      <dsig:DigestValue>Nl/relLrGRQwgNDXK1vBOEiMGWW2amcLZAV7816T/MM=</dsig:DigestValue>
+    </hash>
+  </file>
+  <file name="MDEdit.runtimeconfig.json" size="519">
+    <hash>
+      <dsig:Transforms>
+        <dsig:Transform Algorithm="urn:schemas-microsoft-com:HashTransforms.Identity" />
+      </dsig:Transforms>
+      <dsig:DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha256" />
+      <dsig:DigestValue>lrwpRt/4eQQA1lLsf43nuwQ+lUmA1ZRwwRJ4i2ih+9M=</dsig:DigestValue>
+    </hash>
+  </file>
+  <file name="Resources\AppIcon.ico" size="25243">
+    <hash>
+      <dsig:Transforms>
+        <dsig:Transform Algorithm="urn:schemas-microsoft-com:HashTransforms.Identity" />
+      </dsig:Transforms>
+      <dsig:DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha256" />
+      <dsig:DigestValue>qYXjAvBnFQ3Ex0C4zzzO40+3sJr5YrmL62s49JwvAVQ=</dsig:DigestValue>
+    </hash>
+  </file>
+  <file name="THIRD-PARTY-NOTICES.md" size="3397">
+    <hash>
+      <dsig:Transforms>
+        <dsig:Transform Algorithm="urn:schemas-microsoft-com:HashTransforms.Identity" />
+      </dsig:Transforms>
+      <dsig:DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha256" />
+      <dsig:DigestValue>B0lacVeiFto1+pWAnImSNM3bzlMrmhBfpRyrtrP9Tbs=</dsig:DigestValue>
+    </hash>
+  </file>
+  <file name="samples\ReleaseNotes.md" size="6548">
+    <hash>
+      <dsig:Transforms>
+        <dsig:Transform Algorithm="urn:schemas-microsoft-com:HashTransforms.Identity" />
+      </dsig:Transforms>
+      <dsig:DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha256" />
+      <dsig:DigestValue>iGKjuXfnPAOC10aKRZbBGhWG9ycfglEnvvV62KXDoWk=</dsig:DigestValue>
+    </hash>
+  </file>
+  <fileAssociation extension=".md" description="Markdown Document" progid="MDEdit.Document" defaultIcon="Resources\AppIcon.ico" xmlns="urn:schemas-microsoft-com:clickonce.v1" />
+  <fileAssociation extension=".markdown" description="Markdown Document" progid="MDEdit.Document" defaultIcon="Resources\AppIcon.ico" xmlns="urn:schemas-microsoft-com:clickonce.v1" />
+<publisherIdentity name="CN=Maze Code Signing" issuerKeyHash="6d35849e5adb38b9ca32fb341942601e820409cb" /><Signature Id="StrongNameSignature" xmlns="http://www.w3.org/2000/09/xmldsig#"><SignedInfo><CanonicalizationMethod Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#" /><SignatureMethod Algorithm="http://www.w3.org/2000/09/xmldsig#rsa-sha1" /><Reference URI=""><Transforms><Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature" /><Transform Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#" /></Transforms><DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha1" /><DigestValue>4RnQqxbYjevTWJS1Ih4HFupKh7s=</DigestValue></Reference></SignedInfo><SignatureValue>nSgeqSicfYYELfSGKMTmr2wbKpcNDhUjKfyU1+uPipHCe1yn+/XTIqxNUg5EGXNdFMFEW3rst9Ob5KS+Xlfj8NuG/JRPAslWzYmVe+j6L+LVBxGlJxq2HnGrNHIhZ6/7JAVK+6l+oWxe/wUVAgt9WvBk+e0/yqorW7vSWyqWCctuHn0CXZvDzIyJKx0PkUYUnAqQm/F2LdrCEowaiSxI7UIt+tUcszB04Nk9LiQRoa17Sf+P1hnDAy3cryLwSGUylWBrVL5GMiTkVWDNd66SUaAV+lq7mgvYq+/o3Pfvpedz0I0fznVI2QxvB7u58cmEXF2m6sW5Eb0bhSErb1BbZMEEwArlmzzDCvxLpg+SkgzCzo5ztFuvhux9rvpAb1sQK5LyVZsoOI65BPF/T/UetU/xzfiKtwUD1dxvo5QkfU3VsUUjNzrAiUn6Mzv9OsWjvWgnME8Q6ruVFp2ifI23D+7zFCxw/4rJLwxFTa+YqL2JRgL5mPRiYgD7DvYJyybN</SignatureValue><KeyInfo Id="StrongNameKeyInfo"><KeyValue><RSAKeyValue><Modulus>7Z+5h/j+LUmmjXzLsdm0yh1JbAJZ/615Nm6CeODs3mYsgdfyeJ6Jwv63d+KGG/NeUFnQRIxzzTpQTQExpkg5y4RPZvYfGv4qh/SRX5MLyb1s59EcoHmt8MAs2vCRh0yzWirRRDvMlBG00GNOxBatJG/4EcIK/yTgraNUfQoWK/OO/vXQ6yz7PKVWgsi4EiFS7tBYM0gscgvFhfAxRDUhG5sQ6V+FUYxx9W1bIqRCG3FkD8tS95uPOBnGZUhKNMXLXnbr7pcEU1NhPkfoxh7mwkdjnav6mM4FgRXuO0PJg/wrHmAsNvmFRM+0p7StUPE+LiQcZTQlh6Fb+a0A9xDy3Fs+ISUp5m3ZCmdV63+s18D3kv/OEtdIVZIKdSxI2+xFdn/8IgmxoIb1VsbNTkGtIh0aF3jVstjALiAcWkCu7897YpcLh0oRXX10b+MiagxiH2OxOrLbwwO0yFT5OUmyxIU474nT27WbqAnA5K5qlITh/Xsp2LRK+2tqnq0LPK/Z</Modulus><Exponent>AQAB</Exponent></RSAKeyValue></KeyValue><msrel:RelData xmlns:msrel="http://schemas.microsoft.com/windows/rel/2005/reldata"><r:license xmlns:r="urn:mpeg:mpeg21:2003:01-REL-R-NS" xmlns:as="http://schemas.microsoft.com/windows/pki/2005/Authenticode"><r:grant><as:ManifestInformation Hash="bb874aea16071e22b59458d3eb8dd816abd019e1" Description="" Url=""><as:assemblyIdentity name="MDEdit.exe" version="1.2.1.122" publicKeyToken="c672f1c331a45dc5" language="neutral" processorArchitecture="msil" type="win32" /></as:ManifestInformation><as:SignedBy /><as:AuthenticodePublisher><as:X509SubjectName>CN=Maze Code Signing</as:X509SubjectName></as:AuthenticodePublisher></r:grant><r:issuer><Signature Id="AuthenticodeSignature" xmlns="http://www.w3.org/2000/09/xmldsig#"><SignedInfo><CanonicalizationMethod Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#" /><SignatureMethod Algorithm="http://www.w3.org/2000/09/xmldsig#rsa-sha1" /><Reference URI=""><Transforms><Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature" /><Transform Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#" /></Transforms><DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha1" /><DigestValue>BAuEk0Oq2a/W8xRMqldjwdRkPZA=</DigestValue></Reference></SignedInfo><SignatureValue>j4eZPTOb4NNvOYfOPRevW1NvVpQsHQiM6jQUg356lBcbbbG/A5XpoyLkcg+pm57aNLuv3q4JtlJunQh3jtL3hrxbXEpNI+mixPQV3SFdZUGbFIoq+NqyE2kycrriHDx6NaC753u6TwSl4bFjGR/WtAbWTBMLE7dej54WGedErvyoAn6nGV6nP66JztemfTp1jDayP+Nu0aJdqhHp6nZKcahzOG03wBYrXc3KD/96uNtwU2nd4jJoZzmKWMdKXmR1ofIuQMWt1qglqQhCh3m8hzH7eNC0wy4/0NWHCgTcTR9qIXIwvTV3+y3/+YBBvOow+LEMBzRw+Kd5U8rQzsDWDxyyovPUzI9prSFQE1DhpNtzrmIuXKWX4xrMm3Zpqgb12Pq6KALsOeYA3WNLI79Oyy/E6ZWaMGCivP/4nTSah/UW7lzuNsYlN3SC53tbiqZdQcDEiUK775XhVhkk9Wv3kPa7KmzZkUeSTLcHE8u6kt9acMaVjEAuSdkUwpI0Xt0w</SignatureValue><KeyInfo><KeyValue><RSAKeyValue><Modulus>7Z+5h/j+LUmmjXzLsdm0yh1JbAJZ/615Nm6CeODs3mYsgdfyeJ6Jwv63d+KGG/NeUFnQRIxzzTpQTQExpkg5y4RPZvYfGv4qh/SRX5MLyb1s59EcoHmt8MAs2vCRh0yzWirRRDvMlBG00GNOxBatJG/4EcIK/yTgraNUfQoWK/OO/vXQ6yz7PKVWgsi4EiFS7tBYM0gscgvFhfAxRDUhG5sQ6V+FUYxx9W1bIqRCG3FkD8tS95uPOBnGZUhKNMXLXnbr7pcEU1NhPkfoxh7mwkdjnav6mM4FgRXuO0PJg/wrHmAsNvmFRM+0p7StUPE+LiQcZTQlh6Fb+a0A9xDy3Fs+ISUp5m3ZCmdV63+s18D3kv/OEtdIVZIKdSxI2+xFdn/8IgmxoIb1VsbNTkGtIh0aF3jVstjALiAcWkCu7897YpcLh0oRXX10b+MiagxiH2OxOrLbwwO0yFT5OUmyxIU474nT27WbqAnA5K5qlITh/Xsp2LRK+2tqnq0LPK/Z</Modulus><Exponent>AQAB</Exponent></RSAKeyValue></KeyValue><X509Data><X509Certificate>MIIDGjCCAqCgAwIBAgIUGDGlyRmVkWb3jmxESz241urFtuQwCgYIKoZIzj0EAwIwHDEaMBgGA1UEAwwRTWF6ZSBIb21lIFJvb3QgQ0EwHhcNMjYwNzE5MTcwMjI0WhcNMjcwODIwMTcwMjI0WjAcMRowGAYDVQQDDBFNYXplIENvZGUgU2lnbmluZzCCAaIwDQYJKoZIhvcNAQEBBQADggGPADCCAYoCggGBAO2fuYf4/i1Jpo18y7HZtModSWwCWf+teTZugnjg7N5mLIHX8nieicL+t3fihhvzXlBZ0ESMc806UE0BMaZIOcuET2b2Hxr+Kof0kV+TC8m9bOfRHKB5rfDALNrwkYdMs1oq0UQ7zJQRtNBjTsQWrSRv+BHCCv8k4K2jVH0KFivzjv710Oss+zylVoLIuBIhUu7QWDNILHILxYXwMUQ1IRubEOlfhVGMcfVtWyKkQhtxZA/LUvebjzgZxmVISjTFy1526+6XBFNTYT5H6MYe5sJHY52r+pjOBYEV7jtDyYP8Kx5gLDb5hUTPtKe0rVDxPi4kHGU0JYehW/mtAPcQ8txbPiElKeZt2QpnVet/rNfA95L/zhLXSFWSCnUsSNvsRXZ//CIJsaCG9VbGzU5BrSIdGhd41bLYwC4gHFpAru/Pe2KXC4dKEV19dG/jImoMYh9jsTqy28MDtMhU+TlJssSFOO+J09u1m6gJwOSuapSE4f17Kdi0Svtrap6tCzyv2QIDAQABo3UwczAJBgNVHRMEAjAAMA4GA1UdDwEB/wQEAwIHgDAWBgNVHSUBAf8EDDAKBggrBgEFBQcDAzAdBgNVHQ4EFgQUps9LdTAfSR0Zotk3lsBDETk0hK0wHwYDVR0jBBgwFoAUbTWEnlrbOLnKMvs0GUJgHoIECcswCgYIKoZIzj0EAwIDaAAwZQIxAI+GgrjjTxjWCryyHszpOma6E8BqJU82Lq7k68GIDMuPPa3zCgCY9OTrdMcPFTv5lAIwMekRvhUDFf4Uws7zsc2a3nizEe9aRfi5EbyCQ3jZSZbUItQT05hGFDelqq0Mg3CR</X509Certificate></X509Data></KeyInfo><Object><as:Timestamp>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</as:Timestamp></Object></Signature></r:issuer></r:license></msrel:RelData></KeyInfo></Signature></asmv1:assembly>

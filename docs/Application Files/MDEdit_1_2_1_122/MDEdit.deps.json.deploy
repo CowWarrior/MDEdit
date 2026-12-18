@@ -7,7 +7,7 @@
   "targets": {
     ".NETCoreApp,Version=v10.0": {},
     ".NETCoreApp,Version=v10.0/win-x64": {
-      "MDEdit/1.2.0.118": {
+      "MDEdit/1.2.1.122": {
         "dependencies": {
           "AvalonEdit": "6.3.0.90"
         },
@@ -19,14 +19,15 @@
         "runtime": {
           "lib/net7.0-windows7.0/ICSharpCode.AvalonEdit.dll": {
             "assemblyVersion": "6.3.0.90",
-            "fileVersion": "6.3.0.90"
+            "fileVersion": "6.3.0.90",
+            "localPath": "ICSharpCode.AvalonEdit.dll"
           }
         }
       }
     }
   },
   "libraries": {
-    "MDEdit/1.2.0.118": {
+    "MDEdit/1.2.1.122": {
       "type": "project",
       "serviceable": false,
       "sha512": ""
