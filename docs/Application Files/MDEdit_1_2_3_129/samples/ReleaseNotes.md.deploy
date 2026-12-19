@@ -6,6 +6,10 @@ update, so you always know what's new.
 
 ## Recent changes
 
+### Version 1.2.3
+
+- Spell checking now has its own View → Spelling menu with the same choices as the status bar, where small icons now mark the spelling and zoom controls.
+
 ### Version 1.2.2
 
 - Added spell checking with Windows' own checker: misspelled words get a red underline, and right-clicking one offers corrections and Add to Dictionary.
