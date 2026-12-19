@@ -16,7 +16,7 @@ public class ToolbarIconsTests
         "IconSuperscript", "IconHighlight", "IconHeading1", "IconHeading2", "IconHeading3",
         "IconLink", "IconInlineCode", "IconCodeBlock", "IconEmoji", "IconTable",
         "IconBulletList", "IconTaskList", "IconNumberedList", "IconBlockquote",
-        "IconSettings",
+        "IconSettings", "IconSpellcheck", "IconZoom",
     ];
 
     [Fact]

@@ -75,7 +75,7 @@ public partial class MainWindow : Window
     private readonly TableGridRenderer _tableGridRenderer; // needs _tableRowGenerator, so built in the ctor
     private readonly HorizontalRuleRenderer _horizontalRuleRenderer; // needs _horizontalRuleGenerator, so built in the ctor
     // Windows' own spell checker (Requirements.md §2), or null where the API or every one of the
-    // user's Windows languages is unavailable — in which case View > Check Spelling is disabled.
+    // user's Windows languages is unavailable — in which case View > Spelling is disabled.
     private readonly WindowsSpellChecker? _spellChecker = WindowsSpellChecker.TryCreate();
     private readonly SpellCheckRenderer _spellCheckRenderer; // needs _spellChecker, so built in the ctor
     // WYSIWYG renders prose in a document font; source mode (and the XSHD code colors) use the
@@ -1407,14 +1407,12 @@ public partial class MainWindow : Window
     private void ApplyCheckSpelling()
     {
         bool available = _spellChecker is not null;
-        MenuCheckSpelling.IsChecked = available && _settings.CheckSpelling;
-        MenuCheckSpelling.IsEnabled = available;
-        if (!available)
-        {
-            MenuCheckSpelling.ToolTip = "Not available: Windows has no spell-checking dictionary for any of your languages (Settings → Time & language → Language).";
-            // A disabled item swallows mouse events, tooltip included, so the reason would never show.
-            ToolTipService.SetShowOnDisabled(MenuCheckSpelling, true);
-        }
+        MenuSpelling.IsEnabled = available;
+        MenuSpelling.ToolTip = available
+            ? "Underlines misspelled words using Windows' own spell checker and the languages installed in Windows. Right-click an underlined word for suggestions; nothing changes unless you pick one."
+            : "Not available: Windows has no spell-checking dictionary for any of your languages (Settings → Time & language → Language).";
+        // A disabled item swallows mouse events, tooltip included, so the reason would never show.
+        ToolTipService.SetShowOnDisabled(MenuSpelling, true);
 
         string? forced = null;
         if (_spellChecker is not null)
@@ -1437,6 +1435,7 @@ public partial class MainWindow : Window
             : forced is null
                 ? $"Checking spelling in {string.Join(" and ", _spellChecker?.Languages.Select(LanguageDisplayName) ?? [])} — click to change"
                 : $"Checking spelling in {LanguageDisplayName(forced)} only — click to change";
+        RebuildSpellingMenu();
     }
 
     // "English (Canada)" for en-CA, in the UI's own language; the bare tag if Windows doesn't know it.
@@ -1447,23 +1446,46 @@ public partial class MainWindow : Window
     }
 
     // Built on every open rather than once, so its checkmarks always match the current setting and a
-    // change made from View → Check Spelling shows here too.
+    // change made from the View menu shows here too.
     private void BtnSpellLanguage_Click(object sender, RoutedEventArgs e)
     {
         if (_spellChecker is null) return;
 
+        FillSpellLanguageItems(MenuSpellLanguages.Items);
+        MenuSpellLanguages.PlacementTarget = BtnSpellLanguage;
+        MenuSpellLanguages.IsOpen = true;
+    }
+
+    // View → Spelling: the status-bar selector's choices, and the only place in the menus to turn
+    // checking on or off. Rebuilt by ApplyCheckSpelling, the one path every change goes through, so
+    // its checkmarks can't fall behind; an event on opening would need a placeholder item, since WPF
+    // treats an empty MenuItem as a plain command and never opens it. Posted rather than run inline,
+    // because a choice made from this very submenu lands here from inside its item's Click handler,
+    // and clearing the items under the item being clicked is asking for trouble.
+    private void RebuildSpellingMenu()
+    {
+        if (_spellChecker is null) return;
+        Dispatcher.BeginInvoke(() => FillSpellLanguageItems(MenuSpelling.Items), DispatcherPriority.Background);
+    }
+
+    // Shared by the status-bar selector and the View menu, so the two always offer the same choices.
+    private void FillSpellLanguageItems(ItemCollection items)
+    {
+        if (_spellChecker is null) return;
+
         var forced = SpellCheckLanguages.ResolveForced(_settings.SpellCheckLanguage, _spellChecker.AllLanguages);
-        MenuSpellLanguages.Items.Clear();
+        items.Clear();
 
         // Off, Auto, then each language in the user's Windows order. Choosing Off keeps the forced
-        // language, so turning checking back on from View → Check Spelling returns to it.
-        AddSpellLanguageItem("_Off", "Don't check spelling", !_settings.CheckSpelling, () => SetSpellChecking(false, _settings.SpellCheckLanguage));
-        AddSpellLanguageItem("_Auto", "Every language you've added in Windows: "
+        // language in settings rather than clearing it: Off is CheckSpelling, a separate setting.
+        items.Add(CreateSpellLanguageItem("_Off", "Don't check spelling", !_settings.CheckSpelling,
+            () => SetSpellChecking(false, _settings.SpellCheckLanguage)));
+        items.Add(CreateSpellLanguageItem("_Auto", "Every language you've added in Windows: "
             + string.Join(", ", _spellChecker.Languages.Select(LanguageDisplayName)),
-            _settings.CheckSpelling && forced is null, () => SetSpellChecking(true, null));
-        MenuSpellLanguages.Items.Add(new Separator());
+            _settings.CheckSpelling && forced is null, () => SetSpellChecking(true, null)));
+        items.Add(new Separator());
         foreach (var tag in _spellChecker.Languages)
-            AddForcedLanguageItem(MenuSpellLanguages.Items, tag, forced);
+            AddForcedLanguageItem(items, tag, forced);
 
         // Languages Windows can check that the user hasn't added: force-only, never in Auto, and in a
         // submenu because Windows may offer many and the user's own few should stay one click away.
@@ -1478,11 +1500,8 @@ public partial class MainWindow : Window
                 AddForcedLanguageItem(more.Items, tag, forced);
             // The checkmark on the parent shows where the current choice is hiding.
             more.IsChecked = _settings.CheckSpelling && _spellChecker.OtherLanguages.Contains(forced ?? "", StringComparer.OrdinalIgnoreCase);
-            MenuSpellLanguages.Items.Add(more);
+            items.Add(more);
         }
-
-        MenuSpellLanguages.PlacementTarget = BtnSpellLanguage;
-        MenuSpellLanguages.IsOpen = true;
     }
 
     private void AddForcedLanguageItem(ItemCollection items, string tag, string? forced)
@@ -1492,9 +1511,6 @@ public partial class MainWindow : Window
             _settings.CheckSpelling && string.Equals(forced, tag, StringComparison.OrdinalIgnoreCase),
             () => SetSpellChecking(true, tag)));
     }
-
-    private void AddSpellLanguageItem(string header, string toolTip, bool isChecked, Action apply) =>
-        MenuSpellLanguages.Items.Add(CreateSpellLanguageItem(header, toolTip, isChecked, apply));
 
     private static MenuItem CreateSpellLanguageItem(string header, string toolTip, bool isChecked, Action apply)
     {
@@ -1509,13 +1525,6 @@ public partial class MainWindow : Window
         _settings.SpellCheckLanguage = language;
         SettingsService.Save(_settings);
         ApplyCheckSpelling();
-    }
-
-    private void MenuCheckSpelling_Click(object sender, RoutedEventArgs e)
-    {
-        // IsCheckable flips IsChecked before Click is raised, so it already holds the new state. The
-        // forced language is kept, so turning checking back on returns to the language chosen before.
-        SetSpellChecking(MenuCheckSpelling.IsChecked, _settings.SpellCheckLanguage);
     }
 
     // Fills the editor's context menu for the word under the pointer (or the caret, when opened from

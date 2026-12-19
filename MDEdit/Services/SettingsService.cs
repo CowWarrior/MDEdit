@@ -51,14 +51,15 @@ internal sealed class AppSettings
     // to FALSE, so the count approximates what a reader of the rendered document sees. A view
     // setting the Preferences dialog never shows, hence top-level. See Editing/WordCounter.
     public bool CountMarkdownMarkersAsWords { get; set; }
-    // Whether misspelled words are underlined (Requirements.md §2, View > Check Spelling). Defaults
+    // Whether misspelled words are underlined (Requirements.md §2; false is Off under View > Spelling
+    // and in the status-bar selector, anything else true). Defaults
     // to TRUE: it only ever draws, never changes the text, so having it on costs nothing a user
     // didn't see. Top-level for the same reason as the toggles above. See Services/WindowsSpellChecker.
     public bool CheckSpelling { get; set; } = true;
     // A language tag to check against alone (the status-bar selector), or null for Auto — every
     // language the user has added in Windows. Resolved through SpellCheckLanguages.ResolveForced, so
     // a tag Windows no longer offers falls back to Auto. Off is CheckSpelling, not a value here, so
-    // turning checking back on returns to the language chosen before.
+    // choosing Off leaves the language chosen before in place.
     public string? SpellCheckLanguage { get; set; }
     // Editor zoom as a multiplier of the configured base sizes, 0.10–5.00 (Requirements.md §6,
     // View > Zoom). 1.0 means "exactly what Preferences says", so zoom is always relative to the

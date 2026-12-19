@@ -51,12 +51,13 @@ MDEdit is a desktop application for creating and editing Markdown documents. It 
   move to the next, or replace every match at once; replacing all is a single undo step, so one
   Ctrl+Z restores the document rather than unwinding the replacements one at a time *(planned)*
 - Misspelled words are underlined with a red squiggle as the user types, in both editor modes,
-  switched on or off from View → Check Spelling (on by default). A selector at the right of the
-  status bar shows the current state and offers **Off**, **Auto** (the user's own Windows languages,
-  below) or one language alone: any of the user's languages, or, under More Languages, any other
+  on by default. A selector at the right of the status bar, marked with a spell-check icon so its
+  purpose is clear at a glance, shows the current state; it and View → Spelling offer the same
+  choices, which are also how checking is switched on or off: **Off**, **Auto** (the user's own
+  Windows languages, below) or one language alone: any of the user's languages, or, under More Languages, any other
   language Windows can check. Those others can only be used alone and are never part of Auto, since
   each extra language lets more typos through. Only languages Windows can actually check are listed.
-  Turning checking off keeps the chosen language for when it is turned back on. Spell checking
+  The choice is remembered between sessions. Spell checking
   never changes the text by itself:
   - **Windows' own spell checker only.** MDEdit uses the Windows Spell Checking API (Windows 8 and
     later) and ships no dictionary of its own. It checks against the languages the user has added in
@@ -229,7 +230,8 @@ Highlight, superscript, subscript, task lists, tables, and emoji shortcodes are 
   sessions.
   - Zoom runs from 10% to 500% in steps of 10%, and 100% means whatever base size Preferences is
     set to, so zoom is always relative to the user's own styling rather than to a fixed size.
-  - The status bar shows the current level, with buttons either side to step it and a list of
+  - The status bar shows the current level, marked with a magnifying-glass icon to match the
+    spell-checking selector beside it, with buttons either side to step it and a list of
     common levels — 50%, 75%, 100%, 125%, 150% — on clicking the level itself.
 - The user can customize the editor's appearance from a Preferences window, opened via View →
   Preferences. Changes apply immediately, with no separate Apply step.
@@ -328,9 +330,10 @@ A status bar is always visible and displays:
   of information: `2.1 KB | 1,234 characters | 210 words`, or with a selection
   `2.1 KB | 1,234 characters (56 selected) | 210 words (12 selected)`.
 - The current cursor position (line and column number).
-- The current zoom level (§6), with a button either side to step it down or up, and a list of common
-  levels shown by clicking the level itself. This is the only part of the status bar the user can
-  interact with; everything else is a readout.
+- The current zoom level (§6), marked with a magnifying-glass icon, with a button either side to step
+  it down or up, and a list of common levels shown by clicking the level itself.
+- The spell-checking selector (§2), marked with a spell-check icon. It and the zoom controls are the
+  only parts of the status bar the user can interact with; everything else is a readout.
 
 The filename and the unsaved-changes indicator are deliberately **not** shown in the status bar — the
 title bar already carries both, and repeating them wastes the space.

@@ -42,7 +42,7 @@ internal sealed class SpellCheckRenderer : IBackgroundRenderer
 
     public SpellCheckRenderer(Func<string, IReadOnlyList<SpellingRange>> check) => _check = check;
 
-    /// <summary>Whether squiggles are drawn at all — View → Check Spelling.</summary>
+    /// <summary>Whether squiggles are drawn at all — anything but Off under View → Spelling.</summary>
     public bool Enabled { get; set; }
 
     public KnownLayer Layer => KnownLayer.Selection;

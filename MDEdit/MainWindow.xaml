@@ -140,11 +140,10 @@
                           IsCheckable="True"
                           ToolTip="Off by default: fetching an image from the web tells its host that this document was opened."
                           Click="MenuLoadRemoteImages_Click"/>
-                <MenuItem x:Name="MenuCheckSpelling"
-                          Header="Check _Spelling"
-                          IsCheckable="True"
-                          ToolTip="Underlines misspelled words using Windows' own spell checker and the languages installed in Windows. Right-click an underlined word for suggestions; nothing changes unless you pick one."
-                          Click="MenuCheckSpelling_Click"/>
+                <!-- Off, Auto or one language: filled from code by ApplyCheckSpelling, with the same
+                     choices as the status bar. Its tooltip is set there too, as it changes when
+                     Windows has no dictionary to check with. -->
+                <MenuItem x:Name="MenuSpelling" Header="_Spelling"/>
                 <MenuItem x:Name="MenuConvertEmojiOnSave"
                           Header="Convert _Emoji on Save"
                           IsCheckable="True"
@@ -375,7 +374,17 @@
                         <Button x:Name="BtnSpellLanguage" Style="{StaticResource ChromeFlatButtonStyle}"
                                 MinWidth="42" Height="18" Padding="4,0"
                                 Click="BtnSpellLanguage_Click">
-                            <TextBlock x:Name="StatusSpellLanguage" Text="Auto"/>
+                            <!-- The icon says what the bare "Auto" or "fr-CA" is about. Stroked, like
+                                 the toolbar icons, but styled here: their implicit Path style lives in
+                                 ToolBar.Resources and doesn't reach the status bar. -->
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource IconSpellcheck}" Width="12" Height="12"
+                                      Stretch="Uniform" Margin="0,0,4,0" VerticalAlignment="Center"
+                                      Stroke="{DynamicResource AppChromeForegroundBrush}"
+                                      StrokeThickness="2" StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                <TextBlock x:Name="StatusSpellLanguage" Text="Auto" VerticalAlignment="Center"/>
+                            </StackPanel>
                             <Button.ContextMenu>
                                 <ContextMenu x:Name="MenuSpellLanguages" Placement="Top"/>
                             </Button.ContextMenu>
@@ -392,7 +401,15 @@
                             MinWidth="42" Height="18" Padding="4,0"
                             ToolTip="Zoom level — click to choose a preset"
                             Click="BtnZoomLevel_Click">
-                        <TextBlock x:Name="StatusZoom" Text="100%"/>
+                        <!-- Icon beside the figure, the way the spell-checking selector marks its own. -->
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconZoom}" Width="12" Height="12"
+                                  Stretch="Uniform" Margin="0,0,4,0" VerticalAlignment="Center"
+                                  Stroke="{DynamicResource AppChromeForegroundBrush}"
+                                  StrokeThickness="2" StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                            <TextBlock x:Name="StatusZoom" Text="100%" VerticalAlignment="Center"/>
+                        </StackPanel>
                         <Button.ContextMenu>
                             <ContextMenu x:Name="MenuZoomPresets" Placement="Top">
                                 <!-- Largest at the top, descending. The menu opens upward out of the
